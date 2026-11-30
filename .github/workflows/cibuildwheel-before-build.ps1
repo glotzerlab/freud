@@ -1,9 +1,11 @@
 $PACKAGE_DIR = $args[0]
 
+cd "${PACKAGE_DIR}"
 $TBB_VERSION = "2022.2.0"
 $TBB_ZIP = "v${TBB_VERSION}.zip"
-Invoke-WebRequest -Uri "https://github.com/oneapi-src/oneTBB/archive/refs/tags/${TBB_ZIP}" -OutFile "${TBB_ZIP}"
-Expand-Archive -Path "${TBB_ZIP}" -DestinationPath .
+Invoke-WebRequest -Uri "https://github.com/uxlfoundation/oneTBB/archive/refs/tags/${TBB_ZIP}" -OutFile "${PACKAGE_DIR}/${TBB_ZIP}"
+tar -xf "${TBB_ZIP}"
+ls
 
 # Move to a hard-coded path (defined by CIBW_ENVIRONMENT)
 mv "oneTBB-${TBB_VERSION}" "${PACKAGE_DIR}/tbb"
