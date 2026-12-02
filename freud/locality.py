@@ -145,8 +145,11 @@ class _CPPFilter(Protocol):
         self,
         query: _CPPNeighborQuery,
         query_points: npt.NDArray[np.floating],
-        nlist: _CPPNeighborList,
+        nlist: _CPPNeighborList | None,
         qargs: object,
+        # Only FilterRAD's binding takes (and requires) the radii.
+        points_radii: npt.NDArray[np.floating] = ...,
+        query_points_radii: npt.NDArray[np.floating] = ...,
     ) -> None: ...
     def getFilteredNlist(self) -> _CPPNeighborList: ...
     def getUnfilteredNlist(self) -> _CPPNeighborList: ...
@@ -1612,7 +1615,7 @@ class Filter(_PairCompute):
         self._cpp_obj.compute(
             nq._cpp_obj,
             query_points,
-            cast(_CPPNeighborList, nlist._cpp_obj),
+            nlist._cpp_obj,
             qargs._cpp_obj,
         )
         return self
