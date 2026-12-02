@@ -1275,14 +1275,14 @@ class _SpatialHistogram(_PairCompute):
         return self._cpp_obj.getBinCounts().toNumpyArray()
 
     @property
-    def bin_centers(self) -> list[npt.NDArray[np.floating]]:
+    def bin_centers(self) -> list[npt.NDArray[np.floating]] | npt.NDArray[np.floating]:
         """:class:`list` (:class:`numpy.ndarray`): The centers of each bin in the
         histogram (has the same shape in each dimension as the histogram itself)."""
         centers = self._cpp_obj.getBinCenters()
         return [np.array(c) for c in centers]
 
     @property
-    def bin_edges(self) -> list[npt.NDArray[np.floating]]:
+    def bin_edges(self) -> list[npt.NDArray[np.floating]] | npt.NDArray[np.floating]:
         """:class:`list` (:class:`numpy.ndarray`): The edges of each bin in the
         histogram (is one element larger in each dimension than the histogram
         because each bin has a lower and upper bound)."""
