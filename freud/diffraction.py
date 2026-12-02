@@ -23,9 +23,9 @@ import numpy.typing as npt
 import rowan
 import scipy.ndimage
 
-import freud._diffraction
 import freud.locality
 import freud.util
+from freud import _diffraction
 from freud._typing import ArrayLike, ScalarLike
 from freud.util import _Compute
 
@@ -163,7 +163,7 @@ class StaticStructureFactorDebye(_StaticStructureFactor):
     def __init__(
         self, num_k_values: int, k_max: ScalarLike, k_min: ScalarLike = 0
     ) -> None:
-        self._cpp_obj = freud._diffraction.StaticStructureFactorDebye(
+        self._cpp_obj = _diffraction.StaticStructureFactorDebye(
             num_k_values, k_max, k_min
         )
 
@@ -396,7 +396,7 @@ class StaticStructureFactorDirect(_StaticStructureFactor):
         k_min: ScalarLike = 0,
         num_sampled_k_points: int = 0,
     ) -> None:
-        self._cpp_obj = freud._diffraction.StaticStructureFactorDirect(
+        self._cpp_obj = _diffraction.StaticStructureFactorDirect(
             int(bins), float(k_max), float(k_min), int(num_sampled_k_points)
         )
 

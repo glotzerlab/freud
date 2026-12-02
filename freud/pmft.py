@@ -48,9 +48,9 @@ import numpy as np
 import numpy.typing as npt
 import rowan
 
-import freud._pmft
 import freud.locality
 import freud.util
+from freud import _pmft
 from freud._typing import ArrayLike, ScalarLike
 from freud.locality import _SpatialHistogram
 from freud.util import _Compute
@@ -171,7 +171,7 @@ class PMFTR12(_PMFT):
         except TypeError:
             scalar_bins = cast(int, bins)
             n_r = n_t1 = n_t2 = scalar_bins
-        self._cpp_obj = freud._pmft.PMFTR12(r_max, n_r, n_t1, n_t2)
+        self._cpp_obj = _pmft.PMFTR12(r_max, n_r, n_t1, n_t2)
         self.r_max = r_max
 
     def compute(
@@ -277,7 +277,7 @@ class PMFTXYT(_PMFT):
             scalar_bins = cast(int, bins)
             n_x = n_y = n_t = scalar_bins
 
-        self._cpp_obj = freud._pmft.PMFTXYT(x_max, y_max, n_x, n_y, n_t)
+        self._cpp_obj = _pmft.PMFTXYT(x_max, y_max, n_x, n_y, n_t)
         self.r_max = np.sqrt(x_max**2 + y_max**2)
 
     def compute(
@@ -389,7 +389,7 @@ class PMFTXY(_PMFT):
             scalar_bins = cast(int, bins)
             n_x = n_y = scalar_bins
 
-        self._cpp_obj = freud._pmft.PMFTXY(x_max, y_max, n_x, n_y)
+        self._cpp_obj = _pmft.PMFTXY(x_max, y_max, n_x, n_y)
         self.r_max = np.sqrt(x_max**2 + y_max**2)
 
     def compute(
@@ -535,7 +535,7 @@ class PMFTXYZ(_PMFT):
             scalar_bins = cast(int, bins)
             n_x = n_y = n_z = scalar_bins
 
-        self._cpp_obj = freud._pmft.PMFTXYZ(
+        self._cpp_obj = _pmft.PMFTXYZ(
             x_max,
             y_max,
             z_max,

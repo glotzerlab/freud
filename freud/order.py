@@ -23,9 +23,9 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import numpy.typing as npt
 
-import freud._order
 import freud.locality
 import freud.util
+from freud import _order
 from freud._typing import ArrayLike, ScalarLike
 from freud.locality import _PairCompute
 from freud.util import _Compute
@@ -72,9 +72,7 @@ class Cubatic(_Compute):
         if seed is None:
             seed = int(time.time())
 
-        self._cpp_obj = freud._order.Cubatic(
-            t_initial, t_final, scale, n_replicates, seed
-        )
+        self._cpp_obj = _order.Cubatic(t_initial, t_final, scale, n_replicates, seed)
 
     def compute(self, orientations: ArrayLike) -> Cubatic:
         r"""Calculates the per-particle and global order parameter.
@@ -182,7 +180,7 @@ class Nematic(_Compute):
     """
 
     def __init__(self) -> None:
-        self._cpp_obj = freud._order.Nematic()
+        self._cpp_obj = _order.Nematic()
 
     def compute(self, orientations: ArrayLike) -> Nematic:
         """Calculates the per-particle and global order parameter.
@@ -304,7 +302,7 @@ class Hexatic(_PairCompute):
     """
 
     def __init__(self, k: int = 6, weighted: bool = False) -> None:
-        self._cpp_obj = freud._order.Hexatic(k, weighted)
+        self._cpp_obj = _order.Hexatic(k, weighted)
 
     def compute(
         self,
@@ -529,7 +527,7 @@ class Steinhardt(_PairCompute):
         if len(l) == 0:
             msg = "At least one l must be specified."
             raise ValueError(msg)
-        self._cpp_obj = freud._order.Steinhardt(l, average, wl, weighted, wl_normalize)
+        self._cpp_obj = _order.Steinhardt(l, average, wl, weighted, wl_normalize)
 
     @property
     def average(self) -> bool:
@@ -743,9 +741,7 @@ class SolidLiquid(_PairCompute):
             )
             warnings.warn(warning_text, RuntimeWarning, stacklevel=2)
             solid_threshold = floor(solid_threshold)
-        self._cpp_obj = freud._order.SolidLiquid(
-            l, q_threshold, solid_threshold, normalize_q
-        )
+        self._cpp_obj = _order.SolidLiquid(l, q_threshold, solid_threshold, normalize_q)
 
     def compute(
         self,
@@ -912,7 +908,7 @@ class RotationalAutocorrelation(_Compute):
         if l % 2 or l < 0:
             msg = "The quantum number must be a positive, even integer."
             raise ValueError(msg)
-        self._cpp_obj = freud._order.RotationalAutocorrelation(l)
+        self._cpp_obj = _order.RotationalAutocorrelation(l)
 
     def compute(
         self, ref_orientations: ArrayLike, orientations: ArrayLike
@@ -1012,9 +1008,7 @@ class ContinuousCoordination(_PairCompute):
     ) -> None:
         if powers is None:
             powers = [2.0]
-        self._cpp_obj = freud._order.ContinuousCoordination(
-            powers, compute_log, compute_exp
-        )
+        self._cpp_obj = _order.ContinuousCoordination(powers, compute_log, compute_exp)
 
     def compute(
         self,

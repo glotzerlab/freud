@@ -18,10 +18,10 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeAlias
 import numpy as np
 import numpy.typing as npt
 
-import freud._environment
 import freud.box
 import freud.locality
 import freud.util
+from freud import _environment
 from freud._typing import ArrayLike, ScalarLike
 from freud._util import (  # noqa F401
     ManagedArray_double,
@@ -53,7 +53,7 @@ class AngularSeparationNeighbor(_PairCompute):
     query orientations."""
 
     def __init__(self) -> None:
-        self._cpp_obj = freud._environment.AngularSeparationNeighbor()
+        self._cpp_obj = _environment.AngularSeparationNeighbor()
 
     def compute(
         self,
@@ -161,7 +161,7 @@ class AngularSeparationGlobal(_Compute):
     global orientations."""
 
     def __init__(self) -> None:
-        self._cpp_obj = freud._environment.AngularSeparationGlobal()
+        self._cpp_obj = _environment.AngularSeparationGlobal()
 
     def compute(
         self,
@@ -285,10 +285,10 @@ class BondOrder(_SpatialHistogram):
     """
 
     known_modes: ClassVar[dict[str, object]] = {
-        "bod": freud._environment.bod,
-        "lbod": freud._environment.lbod,
-        "obcd": freud._environment.obcd,
-        "oocd": freud._environment.oocd,
+        "bod": _environment.bod,
+        "lbod": _environment.lbod,
+        "obcd": _environment.obcd,
+        "oocd": _environment.oocd,
     }
 
     def __init__(
@@ -305,7 +305,7 @@ class BondOrder(_SpatialHistogram):
             msg = f"Unknown BondOrder mode: {mode}"
             raise ValueError(msg) from err
 
-        self._cpp_obj = freud._environment.BondOrder(n_bins_theta, n_bins_phi, l_mode)
+        self._cpp_obj = _environment.BondOrder(n_bins_theta, n_bins_phi, l_mode)
 
     @property
     def default_query_args(self) -> dict[str, object]:
@@ -453,9 +453,9 @@ class LocalDescriptors(_PairCompute):
     """
 
     known_modes: ClassVar[dict[str, object]] = {
-        "neighborhood": freud._environment.LocalNeighborhood,
-        "global": freud._environment.Global,
-        "particle_local": freud._environment.ParticleLocal,
+        "neighborhood": _environment.LocalNeighborhood,
+        "global": _environment.Global,
+        "particle_local": _environment.ParticleLocal,
     }
 
     def __init__(
@@ -470,7 +470,7 @@ class LocalDescriptors(_PairCompute):
             msg = f"Unknown LocalDescriptors orientation mode: {mode}"
             raise ValueError(msg) from None
 
-        self._cpp_obj = freud._environment.LocalDescriptors(l_max, negative_m, l_mode)
+        self._cpp_obj = _environment.LocalDescriptors(l_max, negative_m, l_mode)
 
     def compute(
         self,
@@ -633,7 +633,7 @@ def _minimize_RMSD(
         raise ValueError(msg)
 
     min_rmsd = -1
-    min_rmsd, results_map = freud._environment.minimizeRMSD(
+    min_rmsd, results_map = _environment.minimizeRMSD(
         b._cpp_obj, ref_points, points, nRef1, min_rmsd, registration
     )
     return [min_rmsd, np.asarray(points), results_map]
@@ -689,7 +689,7 @@ def _is_similar_motif(
         )
         raise ValueError(msg)
 
-    vec_map = freud._environment.isSimilar(
+    vec_map = _environment.isSimilar(
         b._cpp_obj, ref_points, points, nRef1, threshold_sq, registration
     )
     return [np.asarray(points), vec_map]
@@ -700,7 +700,7 @@ class _MatchEnv(_PairCompute):
 
     def __init__(self, *args: object, **kwargs: object) -> None:
         # Abstract class
-        self._cpp_obj = freud._environment.MatchEnv()
+        self._cpp_obj = _environment.MatchEnv()
 
     @property
     @_Compute._computed_property
@@ -720,7 +720,7 @@ class EnvironmentCluster(_MatchEnv):
     """
 
     def __init__(self) -> None:
-        self._cpp_obj = freud._environment.EnvironmentCluster()
+        self._cpp_obj = _environment.EnvironmentCluster()
 
     def compute(
         self,
@@ -918,7 +918,7 @@ class EnvironmentMotifMatch(_MatchEnv):
     """
 
     def __init__(self) -> None:
-        self._cpp_obj = freud._environment.EnvironmentMotifMatch()
+        self._cpp_obj = _environment.EnvironmentMotifMatch()
 
     def compute(
         self,
@@ -1011,7 +1011,7 @@ class _EnvironmentRMSDMinimizer(_MatchEnv):
     """
 
     def __init__(self) -> None:
-        self._cpp_obj = freud._environment.EnvironmentRMSDMinimizer()
+        self._cpp_obj = _environment.EnvironmentRMSDMinimizer()
 
     def compute(
         self,
@@ -1073,7 +1073,7 @@ class LocalBondProjection(_PairCompute):
     """
 
     def __init__(self) -> None:
-        self._cpp_obj = freud._environment.LocalBondProjection()
+        self._cpp_obj = _environment.LocalBondProjection()
 
     def compute(
         self,

@@ -25,8 +25,8 @@ from typing import (
 import numpy as np
 import numpy.typing as npt
 
-import freud._box
 import freud.util
+from freud import _box
 from freud._typing import ArrayLike, ScalarLike
 
 if TYPE_CHECKING:
@@ -135,7 +135,7 @@ class Box:  # noqa: PLW1641
         elif not (Lx and Ly and Lz):
             msg = "Lx, Ly, and Lz must be nonzero for 3D boxes."
             raise ValueError(msg)
-        self._cpp_obj = freud._box.Box(
+        self._cpp_obj = _box.Box(
             *[float(x) for x in [Lx, Ly, Lz, xy, xz, yz]], bool(is2D)
         )
 

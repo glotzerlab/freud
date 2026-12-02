@@ -25,9 +25,9 @@ from typing import (
 import numpy as np
 import numpy.typing as npt
 
-import freud._locality
 import freud.box
 import freud.util
+from freud import _locality
 from freud._typing import ArrayLike, ScalarLike
 from freud._util import (  # noqa F401
     ManagedArray_double,
@@ -53,7 +53,7 @@ if _HAS_MPL:
 else:
     msg_mpl = "Plotting requires matplotlib."
 
-ITERATOR_TERMINATOR = freud._locality.get_iterator_terminator()
+ITERATOR_TERMINATOR = _locality.get_iterator_terminator()
 
 
 class _CPPNPoint(Protocol):
@@ -227,7 +227,7 @@ class _QueryArgs:
         scale: bool | None = None,
         **kwargs: object,
     ) -> None:
-        self._cpp_obj = freud._locality.QueryArgs()
+        self._cpp_obj = _locality.QueryArgs()
         self.mode = mode
         if r_max is not None:
             self.r_max = r_max
@@ -266,11 +266,11 @@ class _QueryArgs:
 
     @property
     def mode(self) -> Literal["ball", "nearest"] | None:
-        if self._cpp_obj.mode == freud._locality.QueryType.none:
+        if self._cpp_obj.mode == _locality.QueryType.none:
             return None
-        if self._cpp_obj.mode == freud._locality.QueryType.ball:
+        if self._cpp_obj.mode == _locality.QueryType.ball:
             return "ball"
-        if self._cpp_obj.mode == freud._locality.QueryType.nearest:
+        if self._cpp_obj.mode == _locality.QueryType.nearest:
             return "nearest"
         msg = f"Unknown mode {self._cpp_obj.mode} set!"
         raise ValueError(msg)
@@ -278,11 +278,11 @@ class _QueryArgs:
     @mode.setter
     def mode(self, value: Literal["none", "ball", "nearest"] | None) -> None:
         if value == "none" or value is None:
-            self._cpp_obj.mode = freud._locality.QueryType.none
+            self._cpp_obj.mode = _locality.QueryType.none
         elif value == "ball":
-            self._cpp_obj.mode = freud._locality.QueryType.ball
+            self._cpp_obj.mode = _locality.QueryType.ball
         elif value == "nearest":
-            self._cpp_obj.mode = freud._locality.QueryType.nearest
+            self._cpp_obj.mode = _locality.QueryType.nearest
         else:
             msg = "An invalid mode was provided."
             raise ValueError(msg)
@@ -743,7 +743,7 @@ class NeighborList:
         ).copy()
 
         result = cls()
-        result._cpp_obj = freud._locality.NeighborList(
+        result._cpp_obj = _locality.NeighborList(
             query_point_indices,
             num_query_points,
             point_indices,
@@ -791,9 +791,7 @@ class NeighborList:
         )
 
         result = cls()
-        result._cpp_obj = freud._locality.NeighborList(
-            points, query_points, box, exclude_ii
-        )
+        result._cpp_obj = _locality.NeighborList(points, query_points, box, exclude_ii)
 
         return result
 
@@ -802,7 +800,7 @@ class NeighborList:
 
     def __init__(self, _null: bool = False) -> None:
         self._compute = None
-        self._cpp_obj = None if _null else freud._locality.NeighborList()
+        self._cpp_obj = None if _null else _locality.NeighborList()
 
     def get_ptr(self) -> _CPPNeighborList:
         r"""Returns a pointer to the raw C++ object we are wrapping."""
@@ -982,7 +980,7 @@ def _nlist_from_cnlist(c_nlist: object) -> NeighborList:
     computed :class:`~.NeighborList` using this method.
 
     Args:
-        c_nlist (freud._locality.NeighborList):
+        c_nlist (_locality.NeighborList):
             C++ neighborlist object.
     """
     result = NeighborList()
@@ -1073,7 +1071,7 @@ class _RawPoints(NeighborQuery):
         self._points = freud.util._convert_array(
             points, shape=(None, 3), dtype=np.float32
         ).copy()
-        self._cpp_obj = freud._locality.RawPoints(b._cpp_obj, self._points)
+        self._cpp_obj = _locality.RawPoints(b._cpp_obj, self._points)
 
 
 class AABBQuery(NeighborQuery):
@@ -1093,7 +1091,7 @@ class AABBQuery(NeighborQuery):
         # Assume valid set of arguments is passed
         b = freud.util._convert_box(box)
         self._points = freud.util._convert_array(points, shape=(None, 3)).copy()
-        self._cpp_obj = freud._locality.AABBQuery(b._cpp_obj, self._points)
+        self._cpp_obj = _locality.AABBQuery(b._cpp_obj, self._points)
 
 
 class LinkCell(NeighborQuery):
@@ -1121,7 +1119,7 @@ class LinkCell(NeighborQuery):
     ) -> None:
         b = freud.util._convert_box(box)
         self._points = freud.util._convert_array(points, shape=(None, 3)).copy()
-        self._cpp_obj = freud._locality.LinkCell(b._cpp_obj, self._points, cell_width)
+        self._cpp_obj = _locality.LinkCell(b._cpp_obj, self._points, cell_width)
 
     @property
     def cell_width(self) -> float:
@@ -1150,7 +1148,7 @@ class CellQuery(NeighborQuery):
         # Assume valid set of arguments is passed
         b = freud.util._convert_box(box)
         self._points = freud.util._convert_array(points, shape=(None, 3)).copy()
-        self._cpp_obj = freud._locality.CellQuery(b._cpp_obj, self._points)
+        self._cpp_obj = _locality.CellQuery(b._cpp_obj, self._points)
 
 
 class _PairCompute(_Compute):
@@ -1345,7 +1343,7 @@ class PeriodicBuffer(_Compute):
     r"""Replicate periodic images of points inside a box."""
 
     def __init__(self) -> None:
-        self._cpp_obj = freud._locality.PeriodicBuffer()
+        self._cpp_obj = _locality.PeriodicBuffer()
 
     def compute(
         self,
@@ -1434,7 +1432,7 @@ class Voronoi(_Compute):
     _cpp_obj: _CPPVoronoi
 
     def __init__(self) -> None:
-        self._cpp_obj = freud._locality.Voronoi()
+        self._cpp_obj = _locality.Voronoi()
 
     def compute(self, system: object) -> Voronoi:
         r"""Compute Voronoi diagram.
@@ -1670,7 +1668,7 @@ class FilterSANN(Filter):
     """
 
     def __init__(self, allow_incomplete_shell: bool = False) -> None:
-        self._cpp_obj = freud._locality.FilterSANN(allow_incomplete_shell)
+        self._cpp_obj = _locality.FilterSANN(allow_incomplete_shell)
 
 
 class FilterRAD(Filter):
@@ -1731,7 +1729,7 @@ class FilterRAD(Filter):
         allow_incomplete_shell: bool = False,
         terminate_after_blocked: bool = True,
     ) -> None:
-        self._cpp_obj = freud._locality.FilterRAD(
+        self._cpp_obj = _locality.FilterRAD(
             allow_incomplete_shell, terminate_after_blocked
         )
 

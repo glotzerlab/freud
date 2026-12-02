@@ -14,9 +14,9 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import numpy.typing as npt
 
-import freud._cluster
 import freud.locality
 import freud.util
+from freud import _cluster
 from freud._typing import ArrayLike
 from freud.locality import _PairCompute
 from freud.util import _Compute
@@ -56,7 +56,7 @@ class Cluster(_PairCompute):
     """
 
     def __init__(self) -> None:
-        self._cpp_obj = freud._cluster.Cluster()
+        self._cpp_obj = _cluster.Cluster()
 
     def compute(
         self,
@@ -158,7 +158,7 @@ class ClusterProperties(_Compute):
     """
 
     def __init__(self) -> None:
-        self._cpp_obj = freud._cluster.ClusterProperties()
+        self._cpp_obj = _cluster.ClusterProperties()
 
     def compute(
         self, system: object, cluster_idx: ArrayLike, masses: ArrayLike | None = None

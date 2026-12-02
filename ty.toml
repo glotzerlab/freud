@@ -3,6 +3,5 @@ include = ["freud", "tests/typing"]
 
 [analysis]
 # The compiled extensions have no stubs; the Python wrappers type them with Protocols.
-replace-imports-with-any = ["freud._*"]
-# Optional dependency.
-allowed-unresolved-imports = ["pyfftw"]
+# pyfftw is an optional dependency.
+allowed-unresolved-imports = ["freud._*", "pyfftw"]

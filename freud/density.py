@@ -17,8 +17,8 @@ import numpy as np
 import numpy.typing as npt
 
 import freud
-import freud._density
 import freud.util
+from freud import _density
 from freud._typing import ArrayLike, ScalarLike
 from freud.locality import _PairCompute, _SpatialHistogram1D
 from freud.util import _Compute
@@ -64,7 +64,7 @@ class CorrelationFunction(_SpatialHistogram1D):
 
     def __init__(self, bins: int, r_max: ScalarLike) -> None:
         self._bins = int(bins)
-        self._cpp_obj = freud._density.CorrelationFunction(self._bins, r_max)
+        self._cpp_obj = _density.CorrelationFunction(self._bins, r_max)
         self.r_max = r_max
         self.is_complex = False
 
@@ -242,7 +242,7 @@ class GaussianDensity(_Compute):
             )
             raise ValueError(error_message)
 
-        self._cpp_obj = freud._density.make_gaussian_density(
+        self._cpp_obj = _density.make_gaussian_density(
             width_vector[0], width_vector[1], width_vector[2], r_max, sigma
         )
 
@@ -365,7 +365,7 @@ class SphereVoxelization(_Compute):
             )
             raise ValueError(error_message)
 
-        self._cpp_obj = freud._density.make_sphere_voxelization(
+        self._cpp_obj = _density.make_sphere_voxelization(
             width_vector[0], width_vector[1], width_vector[2], r_max
         )
 
@@ -470,7 +470,7 @@ class LocalDensity(_PairCompute):
     """
 
     def __init__(self, r_max: ScalarLike, diameter: ScalarLike) -> None:
-        self._cpp_obj = freud._density.LocalDensity(r_max, diameter)
+        self._cpp_obj = _density.LocalDensity(r_max, diameter)
 
     @property
     def r_max(self) -> float:
@@ -619,7 +619,7 @@ class RDF(_SpatialHistogram1D):
         r_min: ScalarLike = 0,
         normalization_mode: Literal["exact", "finite_size"] = "exact",
     ) -> None:
-        self._cpp_obj = freud._density.RDF(bins, r_max, r_min)
+        self._cpp_obj = _density.RDF(bins, r_max, r_min)
         self.mode = normalization_mode
 
         # r_max is left as an attribute rather than a property for now
@@ -629,9 +629,9 @@ class RDF(_SpatialHistogram1D):
 
     @property
     def mode(self) -> Literal["exact", "finite_size"]:
-        if self._cpp_obj.mode == freud._density.NormalizationMode.exact:
+        if self._cpp_obj.mode == _density.NormalizationMode.exact:
             return "exact"
-        if self._cpp_obj.mode == freud._density.NormalizationMode.finite_size:
+        if self._cpp_obj.mode == _density.NormalizationMode.finite_size:
             return "finite_size"
         msg = f"Unknown normalization mode {self._cpp_obj.mode} set!"
         raise ValueError(msg)
@@ -639,9 +639,9 @@ class RDF(_SpatialHistogram1D):
     @mode.setter
     def mode(self, value: Literal["exact", "finite_size"]) -> None:
         if value == "exact":
-            self._cpp_obj.mode = freud._density.NormalizationMode.exact
+            self._cpp_obj.mode = _density.NormalizationMode.exact
         elif value == "finite_size":
-            self._cpp_obj.mode = freud._density.NormalizationMode.finite_size
+            self._cpp_obj.mode = _density.NormalizationMode.finite_size
         else:
             msg = "An invalid normalization mode was provided."
             raise ValueError(msg)
