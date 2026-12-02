@@ -7,8 +7,6 @@ natively supports periodicity by providing the fundamental features for
 wrapping vectors outside the box back into it.
 """
 
-# ruff: noqa: PYI019 - Jedi needs TypeVar for classmethod subclass inference.
-
 from __future__ import annotations
 
 import warnings
@@ -17,10 +15,10 @@ from importlib.util import find_spec
 from typing import (
     TYPE_CHECKING,
     Protocol,
+    Self,
     TypeAlias,
     TypedDict,
     TypeGuard,
-    TypeVar,
     cast,
 )
 
@@ -72,7 +70,6 @@ class _BoxLikeMapping(_BoxLikeMappingRequired, total=False):
     dimensions: int
 
 
-_BoxT = TypeVar("_BoxT", bound="Box")
 _BoxLikeSequence: TypeAlias = Sequence[ScalarLike] | Sequence[Sequence[ScalarLike]]
 BoxLike: TypeAlias = (
     "Box | ArrayLike | _BoxLikeSequence | _BoxLikeMapping"
@@ -847,9 +844,7 @@ class Box:  # noqa: PLW1641
         return freud.plot.box_plot(self, *args, **plot_kwargs)
 
     @classmethod
-    def from_box(
-        cls: type[_BoxT], box: BoxLike, dimensions: int | None = None
-    ) -> _BoxT:
+    def from_box(cls, box: BoxLike, dimensions: int | None = None) -> Self:
         r"""Initialize a Box instance from a box-like object.
 
         Args:
@@ -956,9 +951,7 @@ class Box:  # noqa: PLW1641
         return cls(Lx=Lx, Ly=Ly, Lz=Lz, xy=xy, xz=xz, yz=yz, is2D=is2D)
 
     @classmethod
-    def from_matrix(
-        cls: type[_BoxT], box_matrix: ArrayLike, dimensions: int | None = None
-    ) -> _BoxT:
+    def from_matrix(cls, box_matrix: ArrayLike, dimensions: int | None = None) -> Self:
         r"""Initialize a Box instance from a box matrix.
 
         For more information and the source for this code, see:
@@ -997,7 +990,7 @@ class Box:  # noqa: PLW1641
         return cls(Lx=Lx, Ly=Ly, Lz=Lz, xy=xy, xz=xz, yz=yz, is2D=is2D)
 
     @classmethod
-    def cube(cls: type[_BoxT], L: ScalarLike | None = None) -> _BoxT:
+    def cube(cls, L: ScalarLike | None = None) -> Self:
         r"""Construct a cubic box with equal lengths.
 
         Args:
@@ -1015,7 +1008,7 @@ class Box:  # noqa: PLW1641
         return cls(Lx=L, Ly=L, Lz=L, xy=0, xz=0, yz=0, is2D=False)
 
     @classmethod
-    def square(cls: type[_BoxT], L: ScalarLike | None = None) -> _BoxT:
+    def square(cls, L: ScalarLike | None = None) -> Self:
         r"""Construct a 2-dimensional (square) box with equal lengths.
 
         Args:
@@ -1034,7 +1027,7 @@ class Box:  # noqa: PLW1641
 
     @classmethod
     def from_box_lengths_and_angles(
-        cls: type[_BoxT],
+        cls,
         L1: ScalarLike,
         L2: ScalarLike,
         L3: ScalarLike,
@@ -1042,7 +1035,7 @@ class Box:  # noqa: PLW1641
         beta: ScalarLike,
         gamma: ScalarLike,
         dimensions: int | None = None,
-    ) -> _BoxT:
+    ) -> Self:
         r"""Construct a box from lengths and angles (in radians).
 
         All the angles provided must be between 0 and :math:`\pi`.

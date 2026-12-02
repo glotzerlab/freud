@@ -12,11 +12,9 @@ x), existing freud scripts may need to be updated. The API will be finalized in
 a future release.
 """
 
-# ruff: noqa: PYI019 - Jedi needs TypeVar for classmethod subclass inference.
-
 from __future__ import annotations
 
-from typing import TypeVar, cast
+from typing import Self, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -25,8 +23,6 @@ import parsnip
 import freud
 import freud.util
 from freud._typing import ArrayLike, ScalarLike
-
-_UnitCellT = TypeVar("_UnitCellT", bound="UnitCell")
 
 
 class UnitCell:
@@ -208,7 +204,7 @@ class UnitCell:
         return self.box.dimensions
 
     @classmethod
-    def hcp(cls: type[_UnitCellT]) -> _UnitCellT:
+    def hcp(cls) -> Self:
         """Create a hexagonal close-packed (hcp) unit cell.
 
         Returns:
@@ -223,7 +219,7 @@ class UnitCell:
         return cls(box, fractions)
 
     @classmethod
-    def fcc(cls: type[_UnitCellT]) -> _UnitCellT:
+    def fcc(cls) -> Self:
         """Create a face-centered cubic (fcc) unit cell.
 
         Returns:
@@ -233,7 +229,7 @@ class UnitCell:
         return cls([1, 1, 1], fractions)
 
     @classmethod
-    def bcc(cls: type[_UnitCellT]) -> _UnitCellT:
+    def bcc(cls) -> Self:
         """Create a body-centered cubic (bcc) unit cell.
 
         Returns:
@@ -243,7 +239,7 @@ class UnitCell:
         return cls([1, 1, 1], fractions)
 
     @classmethod
-    def sc(cls: type[_UnitCellT]) -> _UnitCellT:
+    def sc(cls) -> Self:
         """Create a simple cubic (sc) unit cell.
 
         Returns:
@@ -253,7 +249,7 @@ class UnitCell:
         return cls([1, 1, 1], fractions)
 
     @classmethod
-    def square(cls: type[_UnitCellT]) -> _UnitCellT:
+    def square(cls) -> Self:
         """Create a square unit cell.
 
         Returns:
@@ -264,10 +260,10 @@ class UnitCell:
 
     @classmethod
     def rectangular(
-        cls: type[_UnitCellT],
+        cls,
         aspect: float | np.integer | np.floating = 2.0,
         centered: bool = False,
-    ) -> _UnitCellT:
+    ) -> Self:
         """Create a simple or centered rectangular unit cell with aspect :math:`b / a`.
 
         Args:
@@ -285,10 +281,10 @@ class UnitCell:
 
     @classmethod
     def oblique(
-        cls: type[_UnitCellT],
+        cls,
         aspect: ScalarLike = 1.0,
         theta: ScalarLike = 45.0,
-    ) -> _UnitCellT:
+    ) -> Self:
         r"""Create an oblique unit cell with aspect :math:`b/a` and angle :math:`\theta`
 
         Args:
@@ -312,7 +308,7 @@ class UnitCell:
         )
 
     @classmethod
-    def hex(cls: type[_UnitCellT]) -> _UnitCellT:
+    def hex(cls) -> Self:
         """Create a hexagonal unit cell.
 
         Returns:
@@ -322,7 +318,7 @@ class UnitCell:
         return cls([1, np.sqrt(3)], fractions)
 
     @classmethod
-    def graphene(cls: type[_UnitCellT]) -> _UnitCellT:
+    def graphene(cls) -> Self:
         """Create a graphene (hexagonal honeycomb) unit cell.
 
         Returns:
@@ -339,7 +335,7 @@ class UnitCell:
         return cls([1, np.sqrt(3)], fractions)
 
     @classmethod
-    def from_cif(cls: type[_UnitCellT], filename: str) -> _UnitCellT:
+    def from_cif(cls, filename: str) -> Self:
         """Create a unit cell from a `CIF`_ file.
 
         This method reads the Wyckoff sites and symmetry operations from a CIF file,

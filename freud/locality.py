@@ -6,8 +6,6 @@ The :mod:`freud.locality` module contains data structures to efficiently
 locate points based on their proximity to other points.
 """
 
-# ruff: noqa: PYI019 - Jedi needs TypeVar for classmethod subclass inference.
-
 from __future__ import annotations
 
 import inspect
@@ -18,8 +16,8 @@ from typing import (
     Any,
     Literal,
     Protocol,
+    Self,
     TypeAlias,
-    TypeVar,
     cast,
     overload,
 )
@@ -132,8 +130,6 @@ class _CPPModeEnum(Protocol):
     name: str
 
 
-_NeighborQueryT = TypeVar("_NeighborQueryT", bound="NeighborQuery")
-_NeighborListT = TypeVar("_NeighborListT", bound="NeighborList")
 _SystemTuple: TypeAlias = tuple[object, ArrayLike]
 
 
@@ -446,9 +442,7 @@ class NeighborQuery:
         raise RuntimeError(msg)
 
     @classmethod
-    def from_system(
-        cls: type[_NeighborQueryT], system: object, dimensions: int | None = None
-    ) -> _NeighborQueryT:
+    def from_system(cls, system: object, dimensions: int | None = None) -> Self:
         r"""Create a :class:`~.NeighborQuery` from any system-like object.
 
         The standard concept of a system in **freud** is any object that
@@ -568,13 +562,9 @@ class NeighborQuery:
         if cls == NeighborQuery:
             # If called from this abstract parent class, always make
             # :class:`~._RawPoints`.
-            return cast(
-                _NeighborQueryT, _RawPoints(cast(freud.box.BoxLike, box), points)
-            )
+            return cast(Self, _RawPoints(cast(freud.box.BoxLike, box), points))
         # Otherwise, use the current class.
-        constructor = cast(
-            Callable[[freud.box.BoxLike, ArrayLike], _NeighborQueryT], cls
-        )
+        constructor = cast(Callable[[freud.box.BoxLike, ArrayLike], Self], cls)
         return constructor(cast(freud.box.BoxLike, box), points)
 
     @property
@@ -689,14 +679,14 @@ class NeighborList:
 
     @classmethod
     def from_arrays(
-        cls: type[_NeighborListT],
+        cls,
         num_query_points: int,
         num_points: int,
         query_point_indices: ArrayLike,
         point_indices: ArrayLike,
         vectors: ArrayLike,
         weights: ArrayLike | None = None,
-    ) -> _NeighborListT:
+    ) -> Self:
         r"""Create a NeighborList from a set of bond information arrays.
 
         Example::
@@ -766,11 +756,11 @@ class NeighborList:
 
     @classmethod
     def all_pairs(
-        cls: type[_NeighborListT],
+        cls,
         system: object,
         query_points: ArrayLike | None = None,
         exclude_ii: bool = True,
-    ) -> _NeighborListT:
+    ) -> Self:
         R"""Create a NeighborList where all pairs of points are neighbors.
 
         More explicitly, this method returns a NeighborList in which all pairs of
