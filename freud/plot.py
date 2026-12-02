@@ -158,9 +158,7 @@ def box_plot(
         for path in paths:
             color = kwargs.pop("color", "k")
             ax.plot(path[:, 0], path[:, 1], path[:, 2], color=color)
-        ax.set_xlabel("$x$")
-        ax.set_ylabel("$y$")
-        ax.set_zlabel("$z$")
+        ax.set(xlabel="$x$", ylabel="$y$", zlabel="$z$")
         limits = [
             [corners[0, 0], corners[-1, 0]],
             [corners[0, 1], corners[-1, 1]],
@@ -255,9 +253,7 @@ def bar_plot(
         ax = fig.subplots()
 
     ax.bar(x=x, height=height)
-    ax.set_title(title)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
+    ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
     ax.set_xticks(x)
     ax.set_xticklabels(x)
     return ax
@@ -327,9 +323,7 @@ def line_plot(
         ax = fig.subplots()
 
     ax.plot(x, y)
-    ax.set_title(title)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
+    ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
     return ax
 
 
@@ -360,9 +354,7 @@ def histogram_plot(
         ax = fig.subplots()
 
     ax.hist(values)
-    ax.set_title(title)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
+    ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
     if legend_labels is not None:
         ax.legend(legend_labels)
     return ax
@@ -410,7 +402,7 @@ def pmft_plot(
 
     im = ax.imshow(
         np.flipud(pmft_arr),
-        extent=[xlims[0], xlims[1], ylims[0], ylims[1]],
+        extent=(xlims[0], xlims[1], ylims[0], ylims[1]),
         interpolation="nearest",
         cmap=cmap,
         vmin=-2.5,
@@ -458,7 +450,7 @@ def density_plot(
     cax = ax_divider.append_axes("right", size="7%", pad="10%")
 
     im = ax.imshow(
-        np.flipud(density.T), extent=[xlims[0], xlims[1], ylims[0], ylims[1]]
+        np.flipud(density.T), extent=(xlims[0], xlims[1], ylims[0], ylims[1])
     )
 
     cb = Colorbar(cax, im)
@@ -518,8 +510,7 @@ def voronoi_plot(
         raise RuntimeError(msg)
 
     # Ensure we have enough colors to uniquely identify the cells
-    continuous_colorby_options = ["area"]
-    if cmap is None and color_by not in continuous_colorby_options:
+    if cmap is None and num_colors is not None:
         if color_by is not None and num_colors <= 10:
             cmap = "tab10"
         else:
@@ -533,13 +524,15 @@ def voronoi_plot(
                 )
             cmap = "tab20"
 
-    cmap = matplotlib.colormaps.get_cmap(cmap)
+    colormap = matplotlib.colormaps.get_cmap(
+        cmap if cmap is not None else matplotlib.rcParams["image.cmap"]
+    )
     if num_colors is not None:
-        cmap = cmap.resampled(num_colors)
+        colormap = colormap.resampled(num_colors)
     bounds = np.arange(np.min(colors), np.max(colors) + 1)
 
     patch_collection.set_array(np.array(colors) - 0.5)
-    patch_collection.set_cmap(cmap)
+    patch_collection.set_cmap(colormap)
     patch_collection.set_clim(bounds[0] - 0.5, bounds[-1] + 0.5)
     ax.add_collection(patch_collection)
 
@@ -552,8 +545,8 @@ def voronoi_plot(
 
     # Set title, limits, aspect
     ax.set_title("Voronoi Diagram")
-    ax.set_xlim((np.min(corners[:, 0]), np.max(corners[:, 0])))
-    ax.set_ylim((np.min(corners[:, 1]), np.max(corners[:, 1])))
+    ax.set_xlim(float(np.min(corners[:, 0])), float(np.max(corners[:, 0])))
+    ax.set_ylim(float(np.min(corners[:, 1])), float(np.max(corners[:, 1])))
     ax.set_aspect("equal", "datalim")
 
     # Add colorbar for number of sides
@@ -563,7 +556,7 @@ def voronoi_plot(
         cax = ax_divider.append_axes("right", size="7%", pad="10%")
         cb = Colorbar(cax, patch_collection)
         cb.set_label(color_by_labels[color_by])
-        cb.set_ticks(bounds)
+        cb.set_ticks(bounds.tolist())
     return ax
 
 
