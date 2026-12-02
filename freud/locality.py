@@ -631,8 +631,7 @@ class NeighborQuery:
         """
         if not _HAS_MPL:
             raise ImportError(msg_mpl)
-        plot_kwargs = {"ax": ax, "title": title, **kwargs}
-        return freud.plot.system_plot(self, *args, **plot_kwargs)
+        return freud.plot.system_plot(self, title, ax, *args, **kwargs)
 
 
 class NeighborList:

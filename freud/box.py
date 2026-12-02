@@ -840,8 +840,7 @@ class Box:  # noqa: PLW1641
             raise ImportError(msg_mpl)
         if image is None:
             image = [0, 0, 0]
-        plot_kwargs = {"title": title, "ax": ax, "image": image, **kwargs}
-        return freud.plot.box_plot(self, *args, **plot_kwargs)
+        return freud.plot.box_plot(self, title, ax, image, *args, **kwargs)
 
     @classmethod
     def from_box(cls, box: BoxLike, dimensions: int | None = None) -> Self:
