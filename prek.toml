@@ -82,6 +82,17 @@ hooks = [
 ]
 
 [[repos]]
+repo = "https://github.com/astral-sh/ty-pre-commit"
+rev = "fd00f93b7c358efd655079ccb094c0dc2afef32b"  # frozen: v1.0.0
+hooks = [
+  {
+    id = "ty",
+    language = "system",
+    args = ["--no-project"]
+  }
+]
+
+[[repos]]
 repo = "https://github.com/cheshirekow/cmake-format-precommit"
 rev = "e2c2116d86a80e72e7146a06e68b7c228afc6319"  # frozen: v0.6.13
 hooks = [
