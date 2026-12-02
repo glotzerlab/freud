@@ -1215,7 +1215,7 @@ class _PairCompute(_Compute):
         if type(neighbors) is NeighborList:
             nlist = neighbors
             qargs = _QueryArgs()
-        elif neighbors is None or type(neighbors) is dict:
+        elif neighbors is None or isinstance(neighbors, dict):
             # The default_query_args property must raise a NotImplementedError
             # if no query arguments were passed in and the class has no
             # reasonable choice of defaults.
