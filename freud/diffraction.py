@@ -789,6 +789,7 @@ class DiffractionPattern(_Compute):
 
         # Normalize weights s.t. S(0) = N
         if weights is not None:
+            weights = np.asarray(weights)
             weights = weights * len(weights) / np.sum(weights)
 
         # Map positions to [0, 1] and compute a histogram "image"

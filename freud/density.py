@@ -117,7 +117,7 @@ class CorrelationFunction(_SpatialHistogram1D):
         self.is_complex = bool(
             self.is_complex
             or np.any(np.iscomplex(values))
-            or np.any(np.iscomplex(query_values))
+            or (query_values is not None and np.any(np.iscomplex(query_values)))
         )
 
         values = freud.util._convert_array(

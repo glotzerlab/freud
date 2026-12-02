@@ -198,7 +198,7 @@ class ClusterProperties(_Compute):
             cluster_idx, shape=(nq.points.shape[0],), dtype=np.uint32
         )
         if masses is not None:
-            masses = freud.util._convert_array(masses, shape=(len(masses),))
+            masses = freud.util._convert_array(masses, shape=(None,))
         self._cpp_obj.compute(nq._cpp_obj, cluster_idx, masses)
         return self
 
