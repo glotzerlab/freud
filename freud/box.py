@@ -71,9 +71,9 @@ class _BoxLikeMapping(_BoxLikeMappingRequired, total=False):
 
 
 _BoxLikeSequence: TypeAlias = Sequence[ScalarLike] | Sequence[Sequence[ScalarLike]]
+_BoxLikeObject: TypeAlias = Mapping[str, ScalarLike | None] | _BoxLikeAttributes
 BoxLike: TypeAlias = (
-    "Box | ArrayLike | _BoxLikeSequence | _BoxLikeMapping"
-    " | Mapping[str, ScalarLike | None] | _BoxLikeAttributes"
+    "Box | ArrayLike | _BoxLikeSequence | _BoxLikeMapping | _BoxLikeObject"
 )
 
 
@@ -647,7 +647,8 @@ class Box:  # noqa: PLW1641
                 self._cpp_obj.getPeriodicX(),
                 self._cpp_obj.getPeriodicY(),
                 self._cpp_obj.getPeriodicZ(),
-            ]
+            ],
+            dtype=np.bool_,
         )
 
     @periodic.setter
