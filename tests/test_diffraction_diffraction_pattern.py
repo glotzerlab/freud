@@ -173,10 +173,10 @@ class TestDiffractionPattern:
         )
         last_k_vector = rowan.rotate(view_orientation, [last_k_value, last_k_value, 0])
         top_right_k_vector = rowan.rotate(
-            view_orientation, [first_k_value, last_k_value, 0]
+            view_orientation, [last_k_value, first_k_value, 0]
         )
         bottom_left_k_vector = rowan.rotate(
-            view_orientation, [last_k_value, first_k_value, 0]
+            view_orientation, [first_k_value, last_k_value, 0]
         )
 
         npt.assert_allclose(dp.k_vectors[0, 0], first_k_vector)
@@ -190,10 +190,24 @@ class TestDiffractionPattern:
         left_center_k_vector = rowan.rotate(view_orientation, [first_k_value, 0, 0])
         right_center_k_vector = rowan.rotate(view_orientation, [last_k_value, 0, 0])
 
-        npt.assert_allclose(dp.k_vectors[center, 0], top_center_k_vector)
-        npt.assert_allclose(dp.k_vectors[center, -1], bottom_center_k_vector)
-        npt.assert_allclose(dp.k_vectors[0, center], left_center_k_vector)
-        npt.assert_allclose(dp.k_vectors[-1, center], right_center_k_vector)
+        npt.assert_allclose(dp.k_vectors[0, center], top_center_k_vector)
+        npt.assert_allclose(dp.k_vectors[-1, center], bottom_center_k_vector)
+        npt.assert_allclose(dp.k_vectors[center, 0], left_center_k_vector)
+        npt.assert_allclose(dp.k_vectors[center, -1], right_center_k_vector)
+
+    def test_tetragonal_peaks(self):
+        # Spacings (1, 2, 1) give peaks at kx = 2πh, ky = πl for a view along z.
+        box, points = freud.data.UnitCell(freud.box.Box(1, 2, 1)).generate_system(
+            num_replicas=(16, 8, 8)
+        )
+        # These settings place every analytic peak exactly on an image pixel.
+        dp = freud.diffraction.DiffractionPattern(grid_size=256).compute(
+            (box, points), zoom=4, peak_width=0
+        )
+        indices = dp.k_vectors[..., :2] / [2 * np.pi, np.pi]
+        # Pixels whose reciprocal lattice indices are integers are the analytic peaks
+        peaks = np.all(np.isclose(indices, np.rint(indices)), axis=-1)
+        npt.assert_array_less(0.9 * len(points), dp.diffraction[peaks])
 
     def test_cubic_system(self):
         length = 1

@@ -765,11 +765,11 @@ class DiffractionPattern(_Compute):
             # Create a 1D axis of k-vector magnitudes
             self._k_values_orig = np.fft.fftshift(np.fft.fftfreq(n=self.output_size))
 
-            # Create a 3D meshgrid of k-vectors with shape
-            # (output_size, output_size, 3)
-            self._k_vectors_orig = np.asarray(
-                np.meshgrid(self._k_values_orig, self._k_values_orig, [0])
-            ).T[0]
+            # Image rows index ky and columns index kx in the view frame.
+            kx, ky = np.meshgrid(
+                self._k_values_orig, self._k_values_orig, indexing="xy"
+            )
+            self._k_vectors_orig = np.stack((kx, ky, np.zeros_like(kx)), axis=-1)
 
         # Cache the view orientation and box matrix scale factor for
         # lazy evaluation of k-values and k-vectors
