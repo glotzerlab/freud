@@ -895,14 +895,14 @@ class Box:  # noqa: PLW1641
             box_dimensions = cast(int | None, getattr(box, "dimensions", None))
             if dimensions is None:
                 dimensions = box_dimensions
-            elif box_dimensions is not None and dimensions != box_dimensions:
+            elif dimensions != getattr(box, "dimensions", dimensions):
                 msg = (
                     "The provided dimensions argument conflicts with the "
                     "dimensions attribute of the provided box object."
                 )
                 raise ValueError(msg)
 
-        elif isinstance(box, Mapping):
+        elif hasattr(box, "get") and hasattr(box, "__getitem__"):
             box_mapping = cast(_BoxLikeMapping, box)
             try:
                 # Handle dictionary-like
@@ -915,7 +915,7 @@ class Box:  # noqa: PLW1641
                 box_dimensions = box_mapping.get("dimensions", None)
                 if dimensions is None:
                     dimensions = box_dimensions
-                elif box_dimensions is not None and dimensions != box_dimensions:
+                elif dimensions != box_mapping.get("dimensions", dimensions):
                     msg = (
                         "The provided dimensions argument conflicts with "
                         "the dimensions attribute of the provided box "
