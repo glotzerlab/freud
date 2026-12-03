@@ -48,9 +48,7 @@ class UnitCell:
         if basis_positions is None:
             basis_positions = [[0, 0, 0]]
         self._box = freud.box.Box.from_box(box)
-        self._basis_positions = freud.util._convert_array(
-            np.atleast_2d(basis_positions), shape=(None, 3)
-        )
+        self._basis_positions = basis_positions
 
     def generate_system(
         self,
@@ -179,7 +177,7 @@ class UnitCell:
         return self.box.to_matrix()
 
     @property
-    def basis_positions(self) -> npt.NDArray[np.floating]:
+    def basis_positions(self) -> ArrayLike:
         """:math:`(N_{points}, 3)` :class:`np.ndarray`: The basis positions."""
         return self._basis_positions
 
