@@ -236,8 +236,46 @@ class TestDiffractionPattern:
         box = freud.box.Box(**noncubic_box_params)
         points = [[0, 0, 0]]
         dp = freud.diffraction.DiffractionPattern()
-        with pytest.raises(ValueError):
-            dp.compute((box, points))
+        dp.compute((box, points))
+        assert np.isclose(dp.diffraction[256, 256], 1)
+
+    @pytest.mark.parametrize(
+        "box",
+        [freud.box.Box(3, 4, 5), freud.box.Box(3, 4, 5, xy=0.21)],
+    )
+    def test_rotated_box_projection(self, box):
+        orientation = rowan.from_axis_angle([0, 0, 1], np.pi / 6)
+        rotation = rowan.to_matrix(orientation)
+        projected_box = (rotation @ box.to_matrix())[:2, :2]
+        dp = freud.diffraction.DiffractionPattern()
+        np.testing.assert_allclose(
+            dp._calc_proj(orientation, box), np.linalg.inv(projected_box)
+        )
+
+        # Points translated by a projected box vector must have fractional
+        # coordinates differing by an integer vector.
+        points = np.array([[0, 0, 0], box.to_matrix()[:, 0]])
+        projected = rowan.rotate(orientation, points)[:, :2]
+        fractional = projected @ dp._calc_proj(orientation, box).T
+        np.testing.assert_allclose(fractional[1] - fractional[0], [1, 0], atol=1e-7)
+
+    def test_rotated_noncubic_lattice_peaks(self):
+        box = freud.box.Box(16, 24, 8)
+        points = np.stack(
+            np.meshgrid(np.arange(16), np.arange(24), np.arange(8), indexing="ij"),
+            axis=-1,
+        ).reshape(-1, 3) - [7.5, 11.5, 3.5]
+        orientation = rowan.from_axis_angle([0, 0, 1], np.pi / 6)
+        dp = freud.diffraction.DiffractionPattern().compute(
+            (box, points), view_orientation=orientation, zoom=4, peak_width=0
+        )
+        for vector in [[2 * np.pi, 0, 0], [0, 2 * np.pi, 0]]:
+            k = rowan.rotate(orientation, vector)
+            x = np.argmin(np.abs(dp.k_values - k[0]))
+            y = np.argmin(np.abs(dp.k_values - k[1]))
+            assert np.max(dp.diffraction[y - 2 : y + 3, x - 2 : x + 3]) > 0.8 * len(
+                points
+            )
 
     def test_weighted_diffraction(self):
         box = freud.box.Box(Lx=10, Ly=10, Lz=10)
