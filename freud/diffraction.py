@@ -547,9 +547,6 @@ class DiffractionPattern(_Compute):
     `GIXStapose application <https://github.com/cmelab/GIXStapose>`_ and its
     predecessor, diffractometer :cite:`Jankowski2017`.
 
-    Note:
-        freud only supports diffraction patterns for cubic boxes.
-
     Args:
         grid_size (unsigned int):
             Resolution of the diffraction grid (Default value = 512).
@@ -587,8 +584,8 @@ class DiffractionPattern(_Compute):
             (2, 2) :class:`numpy.ndarray`:
                 Inverse shear matrix.
         """
-        # Rotate the box matrix by the view orientation.
-        box_matrix = rowan.rotate(view_orientation, box.to_matrix())
+        # Box vectors are columns, whereas rowan.rotate rotates rows.
+        box_matrix = rowan.rotate(view_orientation, box.to_matrix().T).T
 
         # Compute normals for each box face.
         # The area of the face is the length of the vector.
@@ -649,12 +646,13 @@ class DiffractionPattern(_Compute):
 
         shift_matrix = np.array([[1, 0, -roll], [0, 1, -roll], [0, 0, 1]])
 
-        # Translation for [roll_shift, roll_shift]
-        # Then shift using ss
+        # Translation for [roll_shift, roll_shift], then shift using ss
+        # Fourier indices map to physical wavevectors via inv_shear.T.
+        # The histogram axes are (x, y), but output image axes are (y, x).
         shear_matrix = np.array(
             [
-                [ss[1, 0], ss[0, 0], roll_shift],
-                [ss[1, 1], ss[0, 1], roll_shift],
+                [ss[0, 1], ss[1, 1], roll_shift],
+                [ss[0, 0], ss[1, 0], roll_shift],
                 [0, 0, 1],
             ]
         )
@@ -713,10 +711,6 @@ class DiffractionPattern(_Compute):
             self._frame_counter = 0
 
         system = freud.locality.NeighborQuery.from_system(system)
-
-        if not system.box.cubic:
-            msg = "freud.diffraction.DiffractionPattern only supports cubic boxes"
-            raise ValueError(msg)
 
         if view_orientation is None:
             view_orientation = np.array([1.0, 0.0, 0.0, 0.0])
