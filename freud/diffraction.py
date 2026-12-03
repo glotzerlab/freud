@@ -817,10 +817,15 @@ class DiffractionPattern(_Compute):
     @_Compute._computed_property
     def k_vectors(self):
         """(``output_size``, ``output_size``, 3) :class:`numpy.ndarray`: \
-        k-vectors."""
+        Wavevectors in the simulation frame for each pixel of the diffraction image.
+        """
         if not self._k_vectors_cached:
+            # Points are rotated into the view frame by the view orientation, so
+            # wavevectors must be rotated back by the inverse orientation.
             self._k_vectors = (
-                rowan.rotate(self._view_orientation, self._k_vectors_orig)
+                rowan.rotate(
+                    rowan.conjugate(self._view_orientation), self._k_vectors_orig
+                )
                 * self._k_scale_factor
             )
             self._k_vectors_cached = True

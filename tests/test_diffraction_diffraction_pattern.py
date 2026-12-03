@@ -209,6 +209,24 @@ class TestDiffractionPattern:
         peaks = np.all(np.isclose(indices, np.rint(indices)), axis=-1)
         npt.assert_array_less(0.9 * len(points), dp.diffraction[peaks])
 
+    def test_rotated_view_k_vectors(self):
+        box, points = freud.data.UnitCell(freud.box.Box(1, 2, 1)).generate_system(
+            num_replicas=(16, 8, 8)
+        )
+        # Rotate the view 30 degrees about z. The bug is invisible for angles
+        # where twice the angle is a symmetry of the pattern (e.g. 45 degrees).
+        dp = freud.diffraction.DiffractionPattern(grid_size=256).compute(
+            (box, points),
+            view_orientation=rowan.from_axis_angle([0, 0, 1], np.pi / 6),
+            zoom=4,
+            peak_width=0,
+        )
+        # Intense pixels must be reported at expected peak positions, not elsewhere
+        # k = (2πh, πl, 0) in the simulation frame regardless of the view orientation
+        bright = dp.diffraction > 0.9 * len(points)
+        indices = dp.k_vectors[bright][:, :2] / [2 * np.pi, np.pi]
+        npt.assert_allclose(indices, np.rint(indices), atol=0.05)
+
     def test_cubic_system(self):
         length = 1
         box, positions = freud.data.UnitCell.sc().generate_system(
