@@ -173,10 +173,10 @@ class TestDiffractionPattern:
         )
         last_k_vector = rowan.rotate(view_orientation, [last_k_value, last_k_value, 0])
         top_right_k_vector = rowan.rotate(
-            view_orientation, [first_k_value, last_k_value, 0]
+            view_orientation, [last_k_value, first_k_value, 0]
         )
         bottom_left_k_vector = rowan.rotate(
-            view_orientation, [last_k_value, first_k_value, 0]
+            view_orientation, [first_k_value, last_k_value, 0]
         )
 
         npt.assert_allclose(dp.k_vectors[0, 0], first_k_vector)
@@ -190,10 +190,42 @@ class TestDiffractionPattern:
         left_center_k_vector = rowan.rotate(view_orientation, [first_k_value, 0, 0])
         right_center_k_vector = rowan.rotate(view_orientation, [last_k_value, 0, 0])
 
-        npt.assert_allclose(dp.k_vectors[center, 0], top_center_k_vector)
-        npt.assert_allclose(dp.k_vectors[center, -1], bottom_center_k_vector)
-        npt.assert_allclose(dp.k_vectors[0, center], left_center_k_vector)
-        npt.assert_allclose(dp.k_vectors[-1, center], right_center_k_vector)
+        npt.assert_allclose(dp.k_vectors[0, center], top_center_k_vector)
+        npt.assert_allclose(dp.k_vectors[-1, center], bottom_center_k_vector)
+        npt.assert_allclose(dp.k_vectors[center, 0], left_center_k_vector)
+        npt.assert_allclose(dp.k_vectors[center, -1], right_center_k_vector)
+
+    def test_tetragonal_peaks(self):
+        # Spacings (1, 2, 1) give peaks at kx = 2πh, ky = πl for a view along z.
+        box, points = freud.data.UnitCell(freud.box.Box(1, 2, 1)).generate_system(
+            num_replicas=(16, 8, 8)
+        )
+        # These settings place every analytic peak exactly on an image pixel.
+        dp = freud.diffraction.DiffractionPattern(grid_size=256).compute(
+            (box, points), zoom=4, peak_width=0
+        )
+        indices = dp.k_vectors[..., :2] / [2 * np.pi, np.pi]
+        # Pixels whose reciprocal lattice indices are integers are the analytic peaks
+        peaks = np.all(np.isclose(indices, np.rint(indices)), axis=-1)
+        npt.assert_array_less(0.9 * len(points), dp.diffraction[peaks])
+
+    def test_rotated_view_k_vectors(self):
+        box, points = freud.data.UnitCell(freud.box.Box(1, 2, 1)).generate_system(
+            num_replicas=(16, 8, 8)
+        )
+        # Rotate the view 30 degrees about z. The bug is invisible for angles
+        # where twice the angle is a symmetry of the pattern (e.g. 45 degrees).
+        dp = freud.diffraction.DiffractionPattern(grid_size=256).compute(
+            (box, points),
+            view_orientation=rowan.from_axis_angle([0, 0, 1], np.pi / 6),
+            zoom=4,
+            peak_width=0,
+        )
+        # Intense pixels must be reported at expected peak positions, not elsewhere
+        # k = (2πh, πl, 0) in the simulation frame regardless of the view orientation
+        bright = dp.diffraction > 0.9 * len(points)
+        indices = dp.k_vectors[bright][:, :2] / [2 * np.pi, np.pi]
+        npt.assert_allclose(indices, np.rint(indices), atol=0.05)
 
     def test_cubic_system(self):
         length = 1
@@ -236,8 +268,46 @@ class TestDiffractionPattern:
         box = freud.box.Box(**noncubic_box_params)
         points = [[0, 0, 0]]
         dp = freud.diffraction.DiffractionPattern()
-        with pytest.raises(ValueError):
-            dp.compute((box, points))
+        dp.compute((box, points))
+        assert np.isclose(dp.diffraction[256, 256], 1)
+
+    @pytest.mark.parametrize(
+        "box",
+        [freud.box.Box(3, 4, 5), freud.box.Box(3, 4, 5, xy=0.21)],
+    )
+    def test_rotated_box_projection(self, box):
+        orientation = rowan.from_axis_angle([0, 0, 1], np.pi / 6)
+        rotation = rowan.to_matrix(orientation)
+        projected_box = (rotation @ box.to_matrix())[:2, :2]
+        dp = freud.diffraction.DiffractionPattern()
+        np.testing.assert_allclose(
+            dp._calc_proj(orientation, box), np.linalg.inv(projected_box)
+        )
+
+        # Points translated by a projected box vector must have fractional
+        # coordinates differing by an integer vector.
+        points = np.array([[0, 0, 0], box.to_matrix()[:, 0]])
+        projected = rowan.rotate(orientation, points)[:, :2]
+        fractional = projected @ dp._calc_proj(orientation, box).T
+        np.testing.assert_allclose(fractional[1] - fractional[0], [1, 0], atol=1e-7)
+
+    def test_rotated_noncubic_lattice_peaks(self):
+        box = freud.box.Box(16, 24, 8)
+        points = np.stack(
+            np.meshgrid(np.arange(16), np.arange(24), np.arange(8), indexing="ij"),
+            axis=-1,
+        ).reshape(-1, 3) - [7.5, 11.5, 3.5]
+        orientation = rowan.from_axis_angle([0, 0, 1], np.pi / 6)
+        dp = freud.diffraction.DiffractionPattern().compute(
+            (box, points), view_orientation=orientation, zoom=4, peak_width=0
+        )
+        for vector in [[2 * np.pi, 0, 0], [0, 2 * np.pi, 0]]:
+            k = rowan.rotate(orientation, vector)
+            x = np.argmin(np.abs(dp.k_values - k[0]))
+            y = np.argmin(np.abs(dp.k_values - k[1]))
+            assert np.max(dp.diffraction[y - 2 : y + 3, x - 2 : x + 3]) > 0.8 * len(
+                points
+            )
 
     def test_weighted_diffraction(self):
         box = freud.box.Box(Lx=10, Ly=10, Lz=10)
