@@ -852,7 +852,9 @@ class DiffractionPattern(_Compute):
 
         Returns:
             ((output_size, output_size, 4) :class:`numpy.ndarray`):
-                RGBA array of pixels.
+                RGBA array of pixels. The first row is the top of the image
+                (:math:`k_y` at its maximum), matching the orientation drawn by
+                :meth:`plot`.
         """
         if not _HAS_MPL:
             raise ImportError(msg_mpl)
@@ -862,7 +864,9 @@ class DiffractionPattern(_Compute):
             vmax = 0.7 * self.N_points
         norm = matplotlib.colors.LogNorm(vmin=vmin, vmax=vmax)
         cmap = matplotlib.colormaps[cmap]
-        image = cmap(norm(np.clip(self.diffraction, vmin, vmax)))
+        # Rows of diffraction index increasing ky, but images are displayed
+        # with the first row at the top, so flip to match plot().
+        image = cmap(norm(np.clip(np.flipud(self.diffraction), vmin, vmax)))
         return (image * 255).astype(np.uint8)
 
     def plot(self, ax=None, cmap="afmhot", vmin=None, vmax=None):
