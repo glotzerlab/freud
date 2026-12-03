@@ -261,11 +261,9 @@ class _QueryArgs:
                 raise ValueError(msg)
 
     @classmethod
-    def from_dict(cls, mapping: Mapping[str, object]) -> _QueryArgs:
+    def from_dict(cls, mapping: Mapping[str, Any]) -> _QueryArgs:
         """Create _QueryArgs from mapping."""
-        qargs = cls()
-        qargs.update(mapping)
-        return qargs
+        return cls(**mapping)
 
     @property
     def mode(self) -> Literal["ball", "nearest"] | None:
