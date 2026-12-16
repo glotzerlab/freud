@@ -547,9 +547,6 @@ class DiffractionPattern(_Compute):
     `GIXStapose application <https://github.com/cmelab/GIXStapose>`_ and its
     predecessor, diffractometer :cite:`Jankowski2017`.
 
-    Note:
-        freud only supports diffraction patterns for cubic boxes.
-
     Args:
         grid_size (unsigned int):
             Resolution of the diffraction grid (Default value = 512).
@@ -587,8 +584,8 @@ class DiffractionPattern(_Compute):
             (2, 2) :class:`numpy.ndarray`:
                 Inverse shear matrix.
         """
-        # Rotate the box matrix by the view orientation.
-        box_matrix = rowan.rotate(view_orientation, box.to_matrix())
+        # Box vectors are columns, whereas rowan.rotate rotates rows.
+        box_matrix = rowan.rotate(view_orientation, box.to_matrix().T).T
 
         # Compute normals for each box face.
         # The area of the face is the length of the vector.
@@ -649,12 +646,13 @@ class DiffractionPattern(_Compute):
 
         shift_matrix = np.array([[1, 0, -roll], [0, 1, -roll], [0, 0, 1]])
 
-        # Translation for [roll_shift, roll_shift]
-        # Then shift using ss
+        # Translation for [roll_shift, roll_shift], then shift using ss
+        # Fourier indices map to physical wavevectors via inv_shear.T.
+        # The histogram axes are (x, y), but output image axes are (y, x).
         shear_matrix = np.array(
             [
-                [ss[1, 0], ss[0, 0], roll_shift],
-                [ss[1, 1], ss[0, 1], roll_shift],
+                [ss[0, 1], ss[1, 1], roll_shift],
+                [ss[0, 0], ss[1, 0], roll_shift],
                 [0, 0, 1],
             ]
         )
@@ -714,10 +712,6 @@ class DiffractionPattern(_Compute):
 
         system = freud.locality.NeighborQuery.from_system(system)
 
-        if not system.box.cubic:
-            msg = "freud.diffraction.DiffractionPattern only supports cubic boxes"
-            raise ValueError(msg)
-
         if view_orientation is None:
             view_orientation = np.array([1.0, 0.0, 0.0, 0.0])
         view_orientation = freud.util._convert_array(view_orientation, (4,), np.double)
@@ -771,11 +765,11 @@ class DiffractionPattern(_Compute):
             # Create a 1D axis of k-vector magnitudes
             self._k_values_orig = np.fft.fftshift(np.fft.fftfreq(n=self.output_size))
 
-            # Create a 3D meshgrid of k-vectors with shape
-            # (output_size, output_size, 3)
-            self._k_vectors_orig = np.asarray(
-                np.meshgrid(self._k_values_orig, self._k_values_orig, [0])
-            ).T[0]
+            # Image rows index ky and columns index kx in the view frame.
+            kx, ky = np.meshgrid(
+                self._k_values_orig, self._k_values_orig, indexing="xy"
+            )
+            self._k_vectors_orig = np.stack((kx, ky, np.zeros_like(kx)), axis=-1)
 
         # Cache the view orientation and box matrix scale factor for
         # lazy evaluation of k-values and k-vectors
@@ -823,10 +817,15 @@ class DiffractionPattern(_Compute):
     @_Compute._computed_property
     def k_vectors(self):
         """(``output_size``, ``output_size``, 3) :class:`numpy.ndarray`: \
-        k-vectors."""
+        Wavevectors in the simulation frame for each pixel of the diffraction image.
+        """
         if not self._k_vectors_cached:
+            # Points are rotated into the view frame by the view orientation, so
+            # wavevectors must be rotated back by the inverse orientation.
             self._k_vectors = (
-                rowan.rotate(self._view_orientation, self._k_vectors_orig)
+                rowan.rotate(
+                    rowan.conjugate(self._view_orientation), self._k_vectors_orig
+                )
                 * self._k_scale_factor
             )
             self._k_vectors_cached = True
@@ -853,7 +852,9 @@ class DiffractionPattern(_Compute):
 
         Returns:
             ((output_size, output_size, 4) :class:`numpy.ndarray`):
-                RGBA array of pixels.
+                RGBA array of pixels. The first row is the top of the image
+                (:math:`k_y` at its maximum), matching the orientation drawn by
+                :meth:`plot`.
         """
         if not _HAS_MPL:
             raise ImportError(msg_mpl)
@@ -863,7 +864,9 @@ class DiffractionPattern(_Compute):
             vmax = 0.7 * self.N_points
         norm = matplotlib.colors.LogNorm(vmin=vmin, vmax=vmax)
         cmap = matplotlib.colormaps[cmap]
-        image = cmap(norm(np.clip(self.diffraction, vmin, vmax)))
+        # Rows of diffraction index increasing ky, but images are displayed
+        # with the first row at the top, so flip to match plot().
+        image = cmap(norm(np.clip(np.flipud(self.diffraction), vmin, vmax)))
         return (image * 255).astype(np.uint8)
 
     def plot(self, ax=None, cmap="afmhot", vmin=None, vmax=None):

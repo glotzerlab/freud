@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog] and this project adheres to
 ## Next release
 
 ###  Added
+* Support noncubic simulation boxes in `DiffractionPattern` (#1524).
 
 ### Changed
 * `StaticStructureFactorDirect` and `Hexatic` compute complex exponentials with Euler's
@@ -16,11 +17,17 @@ The format is based on [Keep a Changelog] and this project adheres to
 ### Deprecated
 
 ### Removed
+* `DiffractionPattern` no longer raises `ValueError` for noncubic boxes (#1524).
 
 ### Fixed
 * `StaticStructureFactorDirect` samples k vectors in all directions, not only the positive octant
   (quadrant in 2D) (#1500).
 * `StaticStructureFactorDirect` samples the correct range of k vectors in triclinic boxes (#1500).
+* (breaking) `DiffractionPattern` k vectors are indexed and rotated correctly for crystals without cubic
+  symmetry, and are transformed back into the simulation frame when exposed by the `k_vectors`
+  property (#1524).
+* (breaking) `DiffractionPattern` images are plotted with the correct orientation, including for mirror-asymmetric patterns (`origin="lower"` in `diffraction_plot`) (#1524).
+* (breaking) `DiffractionPattern.to_image` output is oriented consistently with `DiffractionPattern.plot` (#1524).
 
 ## 3.6.1 -- 2026-09-22
 
