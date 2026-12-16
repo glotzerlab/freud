@@ -9,7 +9,7 @@ locate points based on their proximity to other points.
 from __future__ import annotations
 
 import inspect
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from importlib.util import find_spec
 from typing import (
     TYPE_CHECKING,
@@ -490,8 +490,6 @@ class NeighborQuery:
         if isinstance(system, cls):
             return system
 
-        system_tuple: _SystemTuple | None = None
-
         # MDAnalysis compatibility
         # base namespace for mdanalysis<2.3.0
         # timestep namespace for mdanalysis>=2.3.0
@@ -501,7 +499,7 @@ class NeighborQuery:
             "MDAnalysis.coordinates.timestep.Timestep",
         ):
             mda_timestep = cast(_MDATimestep, system)
-            system_tuple = (
+            constructor_args = (
                 mda_timestep.triclinic_dimensions,
                 mda_timestep.positions,
             )
@@ -516,7 +514,7 @@ class NeighborQuery:
             box = np.array(snap.configuration.box)
             if snap.configuration.dimensions == 2:
                 box[[2, 4, 5]] = 0
-            system_tuple = (box, snap.particles.position)
+            constructor_args = (box, snap.particles.position)
 
         # OVITO compatibility
         elif _match_class_path(
@@ -530,7 +528,7 @@ class NeighborQuery:
                 ovito_collection.cell.matrix[:, :3],
                 dimensions=2 if ovito_collection.cell.is2D else 3,
             )
-            system_tuple = (box, ovito_collection.particles.positions)
+            constructor_args = (box, ovito_collection.particles.positions)
 
         # HOOMD-blue 2 snapshot compatibility
         elif (
@@ -549,24 +547,20 @@ class NeighborQuery:
                 )
             else:
                 box = hoomd2_snapshot.box
-            system_tuple = (box, hoomd2_snapshot.particles.position)
+            constructor_args = (box, hoomd2_snapshot.particles.position)
 
         # Duck type systems with attributes into a (box, points) tuple
         elif hasattr(system, "box") and hasattr(system, "points"):
             box_points = cast(_SystemWithBoxPoints, system)
-            system_tuple = (box_points.box, box_points.points)
+            constructor_args = (box_points.box, box_points.points)
+        else:
+            constructor_args = cast("Iterable[object]", system)
 
-        if system_tuple is None:
-            system_tuple = cast(_SystemTuple, system)
-        box, points = system_tuple
-
-        if cls == NeighborQuery:
-            # If called from this abstract parent class, always make
-            # :class:`~._RawPoints`.
-            return cast(Self, _RawPoints(cast(freud.box.BoxLike, box), points))
-        # Otherwise, use the current class.
-        constructor = cast(Callable[[freud.box.BoxLike, ArrayLike], Self], cls)
-        return constructor(cast(freud.box.BoxLike, box), points)
+        # The abstract base uses _RawPoints. Subclasses take their own arguments.
+        constructor = cast(
+            "Callable[..., Self]", _RawPoints if cls == NeighborQuery else cls
+        )
+        return constructor(*constructor_args)
 
     @property
     def box(self) -> freud.box.Box:
