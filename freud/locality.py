@@ -785,20 +785,23 @@ class NeighborList:
 
         return result
 
-    _cpp_obj: _CPPNeighborList | None
+    # None only for NeighborList(_null=True), an internal placeholder that is
+    # handed to C++ as "no neighbor list" and never queried from Python.
+    _cpp_obj: _CPPNeighborList
     _compute: _Compute | None
 
     def __init__(self, _null: bool = False) -> None:
-        self._compute = None
-        self._cpp_obj = None if _null else _locality.NeighborList()
+        self._cpp_obj = (
+            cast(_CPPNeighborList, None) if _null else _locality.NeighborList()
+        )
 
-    def get_ptr(self) -> _CPPNeighborList:
+    def get_ptr(self) -> _CPPNeighborList | None:
         r"""Returns a pointer to the raw C++ object we are wrapping."""
-        return cast(_CPPNeighborList, self._cpp_obj)
+        return self._cpp_obj
 
     def copy_c(self, other: NeighborList) -> None:
         r"""Copies the contents of other NeighborList into this object."""
-        self.get_ptr().copy(other.get_ptr())
+        self._cpp_obj.copy(other._cpp_obj)
 
     def copy(self, other: NeighborList | None = None) -> NeighborList:
         r"""Create a copy. If other is given, copy its contents into this
@@ -834,7 +837,7 @@ class NeighborList:
         self, key: int | slice | tuple[int | slice, ...]
     ) -> npt.NDArray[np.uint32] | np.uint32:
         r"""Access the bond array by index or slice."""
-        return self.get_ptr().getNeighbors().toNumpyArray()[key]
+        return self._cpp_obj.getNeighbors().toNumpyArray()[key]
 
     @property
     def query_point_indices(self) -> npt.NDArray[np.integer]:
@@ -856,35 +859,35 @@ class NeighborList:
     def weights(self) -> npt.NDArray[np.floating]:
         """(:math:`N_{bonds}`) :class:`np.ndarray`: The weights for each bond.
         By default, bonds have a weight of 1."""
-        return self.get_ptr().getWeights().toNumpyArray()
+        return self._cpp_obj.getWeights().toNumpyArray()
 
     @property
     def distances(self) -> npt.NDArray[np.floating]:
         """(:math:`N_{bonds}`) :class:`np.ndarray`: The distances for each
         bond."""
-        return self.get_ptr().getDistances().toNumpyArray()
+        return self._cpp_obj.getDistances().toNumpyArray()
 
     @property
     def vectors(self) -> npt.NDArray[np.floating]:
         r"""(:math:`N_{bonds}`, 3) :class:`np.ndarray`: The vectors for each
         bond."""
-        return self.get_ptr().getVectors().toNumpyArray()
+        return self._cpp_obj.getVectors().toNumpyArray()
 
     @property
     def segments(self) -> npt.NDArray[np.integer]:
         """(:math:`N_{query\\_points}`) :class:`np.ndarray`: A segment array
         indicating the first bond index for each query point."""
-        return self.get_ptr().getSegments().toNumpyArray()
+        return self._cpp_obj.getSegments().toNumpyArray()
 
     @property
     def neighbor_counts(self) -> npt.NDArray[np.integer]:
         """(:math:`N_{query\\_points}`) :class:`np.ndarray`: A neighbor count
         array indicating the number of neighbors for each query point."""
-        return self.get_ptr().getCounts().toNumpyArray()
+        return self._cpp_obj.getCounts().toNumpyArray()
 
     def __len__(self) -> int:
         r"""Returns the number of bonds stored in this object."""
-        return self.get_ptr().getNumBonds()
+        return self._cpp_obj.getNumBonds()
 
     @property
     def num_query_points(self) -> int:
@@ -892,7 +895,7 @@ class NeighborList:
 
         All query point indices are less than this value.
         """
-        return self.get_ptr().getNumQueryPoints()
+        return self._cpp_obj.getNumQueryPoints()
 
     @property
     def num_points(self) -> int:
@@ -900,7 +903,7 @@ class NeighborList:
 
         All point indices are less than this value.
         """
-        return self.get_ptr().getNumPoints()
+        return self._cpp_obj.getNumPoints()
 
     def find_first_index(self, i: int) -> int:
         r"""Returns the lowest bond index corresponding to a query particle
@@ -909,7 +912,7 @@ class NeighborList:
         Args:
             i (unsigned int): The particle index.
         """
-        return self.get_ptr().find_first_index(i)
+        return self._cpp_obj.find_first_index(i)
 
     def filter(self, filt: ArrayLike) -> NeighborList:
         r"""Removes bonds that satisfy a boolean criterion.
@@ -927,7 +930,7 @@ class NeighborList:
             nlist.filter(types[nlist.query_point_indices] != types[nlist.point_indices])
         """  # E501
         filt = np.ascontiguousarray(filt, dtype=bool)
-        self.get_ptr().filter(filt)
+        self._cpp_obj.filter(filt)
         return self
 
     def filter_r(self, r_max: ScalarLike, r_min: ScalarLike = 0) -> NeighborList:
@@ -940,7 +943,7 @@ class NeighborList:
                 Minimum bond distance in the resulting neighbor list
                 (Default value = :code:`0`).
         """
-        self.get_ptr().filter_r(r_max, r_min)
+        self._cpp_obj.filter_r(r_max, r_min)
         return self
 
     def sort(self, by_distance: bool = False) -> NeighborList:
@@ -954,7 +957,7 @@ class NeighborList:
                 ``query_point_index``, then ``point_index``, then ``distance``
                 (Default value = ``False``).
         """
-        self.get_ptr().sort(by_distance)
+        self._cpp_obj.sort(by_distance)
         return self
 
 
