@@ -30,10 +30,9 @@ from freud._typing import ArrayLike, ScalarLike
 from freud.locality import _PairCompute
 from freud.util import _Compute
 
-if TYPE_CHECKING:
-    from matplotlib.axes import Axes
-
 _HAS_MPL = find_spec("matplotlib") is not None
+if TYPE_CHECKING or _HAS_MPL:
+    from matplotlib.axes import Axes
 if _HAS_MPL:
     import freud.plot
 else:

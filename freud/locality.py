@@ -41,12 +41,11 @@ from freud._util import (  # noqa F401
 from freud.errors import NO_DEFAULT_QUERY_ARGS_MESSAGE
 from freud.util import _Compute
 
-if TYPE_CHECKING:
+_HAS_MPL = find_spec("matplotlib") is not None
+if TYPE_CHECKING or _HAS_MPL:
     from matplotlib.axes import Axes
     from matplotlib.collections import PathCollection
     from mpl_toolkits.mplot3d.art3d import Path3DCollection
-
-_HAS_MPL = find_spec("matplotlib") is not None
 if _HAS_MPL:
     import freud.plot
 else:

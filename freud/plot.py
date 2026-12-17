@@ -28,7 +28,7 @@ else:
     msg = "matplotlib must be installed for freud.plot. "
     raise ImportError(msg)
 
-if TYPE_CHECKING:
+if TYPE_CHECKING or _HAS_MPL:
     from matplotlib.axes import Axes
     from matplotlib.collections import PathCollection
 
