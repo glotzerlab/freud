@@ -660,7 +660,7 @@ class DiffractionPattern(_Compute):
         img: npt.NDArray[np.floating],
         box: freud.box.Box,
         inv_shear: npt.NDArray[np.floating],
-        zoom: float,
+        zoom: ScalarLike,
     ) -> npt.NDArray[np.floating]:
         """Zoom, shear, and scale diffraction intensities.
 
@@ -772,8 +772,6 @@ class DiffractionPattern(_Compute):
         if view_orientation is None:
             view_orientation = np.array([1.0, 0.0, 0.0, 0.0])
         view_orientation = freud.util._convert_array(view_orientation, (4,), np.double)
-        zoom = float(zoom)
-        peak_width = float(peak_width)
 
         # Compute the box projection matrix
         inv_shear = self._calc_proj(view_orientation, neighbor_query.box)
@@ -833,7 +831,7 @@ class DiffractionPattern(_Compute):
 
         # Cache the view orientation and box matrix scale factor for
         # lazy evaluation of k-values and k-vectors
-        self._box_matrix_scale_factor = float(np.max(neighbor_query.box.to_matrix()))
+        self._box_matrix_scale_factor = np.max(neighbor_query.box.to_matrix())
         self._view_orientation = view_orientation
         self._k_scale_factor = (
             2 * np.pi * self.output_size / (self._box_matrix_scale_factor * zoom)
