@@ -177,7 +177,7 @@ class Nematic(_Compute):
     def __init__(self) -> None:
         self._cpp_obj = _order.Nematic()
 
-    def compute(self, orientations: ArrayLike) -> Nematic:
+    def compute(self, orientations: npt.NDArray[Any]) -> Nematic:
         """Calculates the per-particle and global order parameter.
 
         Example::
@@ -194,7 +194,7 @@ class Nematic(_Compute):
             (:math:`\\left(N_{particles}, 3 \\right)` :class:`numpy.ndarray`):
                 Orientation vectors for which to calculate the order parameter.
         """
-        if np.asarray(orientations).shape[1] == 4:
+        if orientations.shape[1] == 4:
             msg = (
                 "In freud versions >=3.0.0, Nematic.compute() takes "
                 "3d orientation vectors instead of 4d quaternions."
@@ -890,7 +890,7 @@ class RotationalAutocorrelation(_Compute):
         self._cpp_obj = _order.RotationalAutocorrelation(l)
 
     def compute(
-        self, ref_orientations: ArrayLike, orientations: ArrayLike
+        self, ref_orientations: npt.NDArray[Any], orientations: npt.NDArray[Any]
     ) -> RotationalAutocorrelation:
         """Calculates the rotational autocorrelation function for a single frame.
 
@@ -900,7 +900,7 @@ class RotationalAutocorrelation(_Compute):
             orientations ((:math:`N_{orientations}`, 4) :class:`numpy.ndarray`):
                 Orientations for the frame of interest.
         """
-        assert len(np.asarray(ref_orientations)) == len(np.asarray(orientations)), (
+        assert len(ref_orientations) == len(orientations), (
             "orientations and ref_orientations must have the same shape."
         )
         self._cpp_obj.compute(ref_orientations, orientations)
