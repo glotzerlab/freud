@@ -410,7 +410,10 @@ def pmft_plot(
 
     im = ax.imshow(
         np.flipud(pmft_arr),
-        extent=(xlims[0], xlims[1], ylims[0], ylims[1]),
+        extent=cast(
+            "tuple[float, float, float, float]",
+            [xlims[0], xlims[1], ylims[0], ylims[1]],
+        ),
         interpolation="nearest",
         cmap=cmap,
         vmin=-2.5,
@@ -458,7 +461,11 @@ def density_plot(
     cax = ax_divider.append_axes("right", size="7%", pad="10%")
 
     im = ax.imshow(
-        np.flipud(density.T), extent=(xlims[0], xlims[1], ylims[0], ylims[1])
+        np.flipud(density.T),
+        extent=cast(
+            "tuple[float, float, float, float]",
+            [xlims[0], xlims[1], ylims[0], ylims[1]],
+        ),
     )
 
     cb = Colorbar(cax, im)
@@ -532,9 +539,8 @@ def voronoi_plot(
                 )
             cmap = "tab20"
 
-    colormap = matplotlib.colormaps.get_cmap(
-        cmap if cmap is not None else matplotlib.rcParams["image.cmap"]
-    )
+    # get_cmap(None) returns the default colormap, as on main.
+    colormap = matplotlib.colormaps.get_cmap(cast(str, cmap))
     if num_colors is not None:
         colormap = colormap.resampled(num_colors)
     bounds = np.arange(np.min(colors), np.max(colors) + 1)
@@ -553,8 +559,12 @@ def voronoi_plot(
 
     # Set title, limits, aspect
     ax.set_title("Voronoi Diagram")
-    ax.set_xlim(float(np.min(corners[:, 0])), float(np.max(corners[:, 0])))
-    ax.set_ylim(float(np.min(corners[:, 1])), float(np.max(corners[:, 1])))
+    ax.set_xlim(
+        cast("tuple[float, float]", (np.min(corners[:, 0]), np.max(corners[:, 0])))
+    )
+    ax.set_ylim(
+        cast("tuple[float, float]", (np.min(corners[:, 1]), np.max(corners[:, 1])))
+    )
     ax.set_aspect("equal", "datalim")
 
     # Add colorbar for number of sides
@@ -564,7 +574,7 @@ def voronoi_plot(
         cax = ax_divider.append_axes("right", size="7%", pad="10%")
         cb = Colorbar(cax, patch_collection)
         cb.set_label(color_by_labels[color_by])
-        cb.set_ticks(bounds.tolist())
+        cb.set_ticks(cast("Sequence[float]", bounds))
     return ax
 
 
