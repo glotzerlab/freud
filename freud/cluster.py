@@ -8,6 +8,7 @@ of clusters of points in a system.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from importlib.util import find_spec
 from typing import TYPE_CHECKING, Any
 
@@ -158,7 +159,13 @@ class ClusterProperties(_Compute):
         self._cpp_obj = _cluster.ClusterProperties()
 
     def compute(
-        self, system: object, cluster_idx: ArrayLike, masses: ArrayLike | None = None
+        self,
+        system: object,
+        cluster_idx: ArrayLike,
+        masses: npt.NDArray[Any]
+        | Sequence[float]
+        | Sequence[np.integer[Any] | np.floating[Any]]
+        | None = None,
     ) -> ClusterProperties:
         r"""Compute properties of the point clusters.
         Loops over all points in the given array and determines the geometric
@@ -195,7 +202,7 @@ class ClusterProperties(_Compute):
             cluster_idx, shape=(nq.points.shape[0],), dtype=np.uint32
         )
         if masses is not None:
-            masses = freud.util._convert_array(masses, shape=(None,))
+            masses = freud.util._convert_array(masses, shape=(len(masses),))
         self._cpp_obj.compute(nq._cpp_obj, cluster_idx, masses)
         return self
 
