@@ -1318,14 +1318,12 @@ class _SpatialHistogram1D(_SpatialHistogram):
     @property
     def bounds(self) -> tuple[float, float]:
         """tuple: A tuple indicating upper and lower bounds of the histogram."""
-        bounds = self._cpp_obj.getBounds()
-        return bounds if isinstance(bounds, tuple) else bounds[0]
+        return cast(list[tuple[float, float]], self._cpp_obj.getBounds())[0]
 
     @property
     def nbins(self) -> int:
         """int: The number of bins in the histogram."""
-        axis_sizes = self._cpp_obj.getAxisSizes()
-        return axis_sizes if isinstance(axis_sizes, int) else axis_sizes[0]
+        return cast(list[int], self._cpp_obj.getAxisSizes())[0]
 
 
 class PeriodicBuffer(_Compute):
