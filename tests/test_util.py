@@ -16,13 +16,13 @@ class TestCommon:
             def compute(self, value):
                 self._value = value
 
-            @property
             @freud.util._Compute._computed_property
             def value(self) -> int:
                 """The computed value."""
                 return self._value
 
         compute = Compute()
+        assert isinstance(Compute.__dict__["value"], property)
         assert Compute.value.__doc__ == "The computed value."
         with pytest.raises(AttributeError, match="Property not computed"):
             compute.value

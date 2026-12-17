@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from functools import wraps
-from typing import Literal, TypeAlias, TypeVar, overload
+from typing import TYPE_CHECKING, Literal, TypeAlias, TypeVar, overload
 
 import numpy as np
 import numpy.typing as npt
@@ -60,7 +60,6 @@ class _Compute:
             def compute(...)
                 ...
 
-            @property
             @_Compute._computed_property
             def cluster_idx(self):
                 return ...
@@ -94,25 +93,30 @@ class _Compute:
             raise AttributeError(msg)
         return attribute
 
-    @staticmethod
-    def _computed_property(prop: Callable[[C], R]) -> Callable[[C], R]:
-        r"""Decorator that makes a class method to be a property with limited access.
+    if TYPE_CHECKING:
+        # Type checkers see a plain read-only property with the getter's type.
+        _computed_property = property
+    else:
 
-        Args:
-            prop (callable): The property function.
+        @staticmethod
+        def _computed_property(prop: Callable[..., R]) -> property:
+            r"""Decorator that makes a class method a property with limited access.
 
-        Returns:
-            Decorator decorating appropriate property method.
-        """
+            Args:
+                prop (callable): The property function.
 
-        @wraps(prop)
-        def wrapper(self: C) -> R:
-            if not self._called_compute:
-                msg = "Property not computed. Call compute first."
-                raise AttributeError(msg)
-            return prop(self)
+            Returns:
+                Decorator decorating appropriate property method.
+            """
 
-        return wrapper
+            @wraps(prop)
+            def wrapper(self: C, *args: object, **kwargs: object) -> R:
+                if not self._called_compute:
+                    msg = "Property not computed. Call compute first."
+                    raise AttributeError(msg)
+                return prop(self, *args, **kwargs)
+
+            return property(wrapper)
 
     def __str__(self) -> str:
         return repr(self)
