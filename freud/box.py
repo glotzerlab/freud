@@ -220,7 +220,7 @@ class Box:  # noqa: PLW1641
         self._cpp_obj.setTiltFactorYZ(value)
 
     def __eq__(self, other: object) -> bool:
-        if not isinstance(other, Box):
+        if type(other) is not Box:
             return False
         return (
             self.Lx == other.Lx
