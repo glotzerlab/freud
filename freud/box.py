@@ -770,14 +770,7 @@ class Box:  # noqa: PLW1641
         a3 = [self.Lz * self.xz, self.Lz * self.yz, self.Lz]
         L2 = np.linalg.norm(a2)
         L3 = np.linalg.norm(a3)
-        return (
-            float(L1),
-            float(L2),
-            float(L3),
-            float(alpha),
-            float(beta),
-            float(gamma),
-        )
+        return (L1, L2, L3, alpha, beta, gamma)
 
     def __repr__(self) -> str:
         return (
