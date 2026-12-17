@@ -93,16 +93,6 @@ def _quat_to_z_angle(
     return orientations
 
 
-def _as_bin_list(nbins: list[int] | int) -> list[int]:
-    return [nbins] if isinstance(nbins, int) else nbins
-
-
-def _as_bound_list(
-    bounds: list[tuple[float, float]] | tuple[float, float],
-) -> list[tuple[float, float]]:
-    return [bounds] if isinstance(bounds, tuple) else bounds
-
-
 def _gen_angle_array(
     orientations: ArrayLike, shape: tuple[int, ...]
 ) -> npt.NDArray[np.floating]:
@@ -239,11 +229,10 @@ class PMFTR12(_PMFT):
         return self
 
     def __repr__(self) -> str:
-        nbins = _as_bin_list(self.nbins)
         return ("freud.pmft.{cls}(r_max={r_max}, bins=({bins}))").format(
             cls=type(self).__name__,
             r_max=self.r_max,
-            bins=", ".join(str(b) for b in nbins),
+            bins=", ".join([str(b) for b in cast(list[int], self.nbins)]),
         )
 
 
@@ -345,13 +334,12 @@ class PMFTXYT(_PMFT):
         return self
 
     def __repr__(self) -> str:
-        bounds = _as_bound_list(self.bounds)
-        nbins = _as_bin_list(self.nbins)
+        bounds = cast(list[tuple[float, float]], self.bounds)
         return ("freud.pmft.{cls}(x_max={x_max}, y_max={y_max}, bins=({bins}))").format(
             cls=type(self).__name__,
             x_max=bounds[0][1],
             y_max=bounds[1][1],
-            bins=", ".join(str(b) for b in nbins),
+            bins=", ".join([str(b) for b in cast(list[int], self.nbins)]),
         )
 
 
@@ -459,13 +447,12 @@ class PMFTXY(_PMFT):
         return np.squeeze(super().bin_counts)
 
     def __repr__(self) -> str:
-        bounds = _as_bound_list(self.bounds)
-        nbins = _as_bin_list(self.nbins)
+        bounds = cast(list[tuple[float, float]], self.bounds)
         return ("freud.pmft.{cls}(x_max={x_max}, y_max={y_max}, bins=({bins}))").format(
             cls=type(self).__name__,
             x_max=bounds[0][1],
             y_max=bounds[1][1],
-            bins=", ".join(str(b) for b in nbins),
+            bins=", ".join([str(b) for b in cast(list[int], self.nbins)]),
         )
 
     def _repr_png_(self) -> bytes | None:
@@ -621,8 +608,7 @@ class PMFTXYZ(_PMFT):
         return self
 
     def __repr__(self) -> str:
-        bounds = _as_bound_list(self.bounds)
-        nbins = _as_bin_list(self.nbins)
+        bounds = cast(list[tuple[float, float]], self.bounds)
         return (
             "freud.pmft.{cls}(x_max={x_max}, y_max={y_max}, "
             "z_max={z_max}, bins=({bins}), "
@@ -632,6 +618,6 @@ class PMFTXYZ(_PMFT):
             x_max=bounds[0][1],
             y_max=bounds[1][1],
             z_max=bounds[2][1],
-            bins=", ".join(str(b) for b in nbins),
+            bins=", ".join([str(b) for b in cast(list[int], self.nbins)]),
             shiftvec=self.shiftvec.tolist(),
         )
