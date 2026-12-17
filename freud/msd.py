@@ -226,9 +226,7 @@ class MSD(_Compute):
 
         self._called_compute = True
 
-        positions = freud.util._convert_array(
-            positions, shape=(None, None, 3), dtype=np.float32
-        )
+        positions = freud.util._convert_array(positions, shape=(None, None, 3))
         if images is not None:
             images = freud.util._convert_array(
                 images, shape=positions.shape, dtype=np.int32
