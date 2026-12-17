@@ -1043,12 +1043,9 @@ def _make_default_nlist(
         :class:`freud.locality.NeighborList`:
             The neighbor list.
     """
-    if isinstance(neighbors, NeighborList):
+    if type(neighbors) is NeighborList:
         return neighbors
-    if neighbors is None:
-        query_args: dict[str, Any] = {}
-    else:
-        query_args = neighbors.copy()
+    query_args = cast(dict[str, Any], neighbors).copy()
     query_args.setdefault("exclude_ii", query_points is None)
     nq = _make_default_nq(system)
     qp = query_points if query_points is not None else nq.points
@@ -1210,12 +1207,14 @@ class _PairCompute(_Compute):
         if type(neighbors) is NeighborList:
             nlist = neighbors
             qargs = _QueryArgs()
-        elif neighbors is None or isinstance(neighbors, dict):
+        elif neighbors is None or type(neighbors) is dict:
             # The default_query_args property must raise a NotImplementedError
             # if no query arguments were passed in and the class has no
             # reasonable choice of defaults.
             query_args = (
-                self.default_query_args if neighbors is None else neighbors.copy()
+                self.default_query_args
+                if neighbors is None
+                else cast(dict[str, Any], neighbors).copy()
             )
             query_args.setdefault("exclude_ii", query_points is None)
             qargs = _QueryArgs.from_dict(query_args)
