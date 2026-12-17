@@ -156,9 +156,7 @@ class UnitCell:
             rs = np.random.RandomState(seed)
             mean = [0] * 3
             var = sigma_noise * sigma_noise
-            cov = np.diag(
-                np.asarray([var, var, var if self.dimensions == 3 else 0], dtype=float)
-            )
+            cov = np.diag([var, var, var if self.dimensions == 3 else 0])
             positions += rs.multivariate_normal(mean, cov, size=positions.shape[:-1])
 
         positions = box.wrap(positions)
