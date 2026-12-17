@@ -13,7 +13,7 @@ from __future__ import annotations
 import collections.abc
 import warnings
 from importlib.util import find_spec
-from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeAlias
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeAlias, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -402,12 +402,9 @@ class BondOrder(_SpatialHistogram):
         return freud.box.BoxFromCPP(self._cpp_obj.getBox())
 
     def __repr__(self) -> str:
-        nbins = self.nbins
-        if isinstance(nbins, int):
-            nbins = [nbins]
         return "freud.environment.{cls}(bins=({bins}), mode='{mode}')".format(
             cls=type(self).__name__,
-            bins=", ".join(str(b) for b in nbins),
+            bins=", ".join([str(b) for b in cast(list[int], self.nbins)]),
             mode=self.mode,
         )
 
