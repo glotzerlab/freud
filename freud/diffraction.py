@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 from importlib.util import find_spec
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 import numpy.typing as npt
@@ -728,7 +728,7 @@ class DiffractionPattern(_Compute):
         view_orientation: ArrayLike | None = None,
         zoom: ScalarLike = 4,
         peak_width: ScalarLike = 1,
-        weights: ArrayLike | None = None,
+        weights: npt.NDArray[Any] | None = None,
         reset: bool = True,
     ) -> DiffractionPattern:
         r"""Computes diffraction pattern.
@@ -782,7 +782,6 @@ class DiffractionPattern(_Compute):
 
         # Normalize weights s.t. S(0) = N
         if weights is not None:
-            weights = np.asarray(weights)
             weights = weights * len(weights) / np.sum(weights)
 
         # Map positions to [0, 1] and compute a histogram "image"
