@@ -17,7 +17,6 @@ from typing import (
     Literal,
     Protocol,
     Self,
-    TypeAlias,
     cast,
     overload,
 )
@@ -128,9 +127,6 @@ class _CPPSpatialHistogram(Protocol):
 
 class _CPPModeEnum(Protocol):
     name: str
-
-
-_SystemTuple: TypeAlias = tuple[object, ArrayLike]
 
 
 class _CPPVoronoi(Protocol):
@@ -1009,12 +1005,11 @@ def _make_default_nq(neighbor_query: object) -> NeighborQuery:
             :class:`_RawPoints` built from an inferred :code:`box` and
             :code:`points`.
     """
-    if isinstance(neighbor_query, NeighborQuery):
-        return neighbor_query
-
-    system_tuple = cast(_SystemTuple, neighbor_query)
-    box, points = system_tuple
-    return _RawPoints(cast(freud.box.BoxLike, box), points)
+    if not isinstance(neighbor_query, NeighborQuery):
+        nq = _RawPoints(*cast(tuple[freud.box.BoxLike, ArrayLike], neighbor_query))
+    else:
+        nq = neighbor_query
+    return nq
 
 
 def _make_default_nlist(
