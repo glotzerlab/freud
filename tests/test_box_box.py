@@ -1,6 +1,7 @@
 # Copyright (c) 2010-2026 The Regents of the University of Michigan
 # This file is from the freud project, released under the BSD 3-Clause License.
 
+import typing
 import warnings
 from collections import namedtuple
 
@@ -702,3 +703,7 @@ class TestBox:
         in_box_mask = np.ones(points.shape[0]).astype(bool)
         in_box_mask[:50] = False
         npt.assert_array_equal(in_box_mask, box.contains(points))
+
+    def test_boxlike_runtime(self):
+        assert freud.box.Box in typing.get_args(freud.box.BoxLike | None)
+        assert "box" in typing.get_type_hints(freud.data.UnitCell.__init__)

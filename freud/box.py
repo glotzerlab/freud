@@ -72,9 +72,6 @@ class _BoxLikeMapping(_BoxLikeMappingRequired, total=False):
 
 _BoxLikeSequence: TypeAlias = Sequence[ScalarLike] | Sequence[Sequence[ScalarLike]]
 _BoxLikeObject: TypeAlias = Mapping[str, ScalarLike | None] | _BoxLikeAttributes
-BoxLike: TypeAlias = (
-    "Box | ArrayLike | _BoxLikeSequence | _BoxLikeMapping | _BoxLikeObject"
-)
 
 
 def _has_box_lengths(box: object) -> TypeGuard[_BoxLikeAttributes]:
@@ -1084,6 +1081,12 @@ class Box:  # noqa: PLW1641
         if dimensions is None:
             dimensions = 2 if L3 == 0 else 3
         return cls.from_matrix(np.array([a1, a2, a3]).T, dimensions=dimensions)
+
+
+# After Box and not a string, so it also works at runtime (e.g. BoxLike | None).
+BoxLike: TypeAlias = (
+    Box | ArrayLike | _BoxLikeSequence | _BoxLikeMapping | _BoxLikeObject
+)
 
 
 def BoxFromCPP(cppbox: _CPPBox) -> Box:
