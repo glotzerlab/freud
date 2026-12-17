@@ -55,8 +55,10 @@ class _CPPBox(Protocol):
 
 
 class _BoxLikeAttributes(Protocol):
-    Lx: ScalarLike
-    Ly: ScalarLike
+    @property
+    def Lx(self) -> ScalarLike: ...
+    @property
+    def Ly(self) -> ScalarLike: ...
 
 
 class _BoxLikeMappingRequired(TypedDict):
