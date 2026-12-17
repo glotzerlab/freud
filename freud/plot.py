@@ -7,7 +7,7 @@ import io
 import warnings
 from collections.abc import Sequence
 from importlib.util import find_spec
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 
@@ -23,7 +23,7 @@ if _HAS_MPL:
     from matplotlib.patches import Polygon
     from matplotlib.ticker import FormatStrFormatter, MaxNLocator
     from mpl_toolkits.axes_grid1.axes_divider import make_axes_locatable
-    from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
+    from mpl_toolkits.mplot3d import Axes3D
 else:
     msg = "matplotlib must be installed for freud.plot. "
     raise ImportError(msg)
@@ -158,7 +158,9 @@ def box_plot(
         for path in paths:
             color = kwargs.pop("color", "k")
             ax.plot(path[:, 0], path[:, 1], path[:, 2], color=color)
-        ax.set(xlabel="$x$", ylabel="$y$", zlabel="$z$")
+        ax.set_xlabel("$x$")
+        ax.set_ylabel("$y$")
+        cast("Axes3D", ax).set_zlabel("$z$")
         limits = [
             [corners[0, 0], corners[-1, 0]],
             [corners[0, 1], corners[-1, 1]],
@@ -253,7 +255,9 @@ def bar_plot(
         ax = fig.subplots()
 
     ax.bar(x=x, height=height)
-    ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
+    ax.set_title(cast(str, title))
+    ax.set_xlabel(cast(str, xlabel))
+    ax.set_ylabel(cast(str, ylabel))
     ax.set_xticks(x)
     ax.set_xticklabels(x)
     return ax
@@ -323,7 +327,9 @@ def line_plot(
         ax = fig.subplots()
 
     ax.plot(x, y)
-    ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
+    ax.set_title(cast(str, title))
+    ax.set_xlabel(cast(str, xlabel))
+    ax.set_ylabel(cast(str, ylabel))
     return ax
 
 
@@ -354,7 +360,9 @@ def histogram_plot(
         ax = fig.subplots()
 
     ax.hist(values)
-    ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
+    ax.set_title(cast(str, title))
+    ax.set_xlabel(cast(str, xlabel))
+    ax.set_ylabel(cast(str, ylabel))
     if legend_labels is not None:
         ax.legend(legend_labels)
     return ax
