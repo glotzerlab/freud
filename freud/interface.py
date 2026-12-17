@@ -8,7 +8,7 @@ between sets of points.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, overload
 
 import numpy as np
 import numpy.typing as npt
@@ -29,6 +29,20 @@ class Interface(_PairCompute):
         self._point_ids = np.empty(0, dtype=np.uint32)
         self._query_point_ids = np.empty(0, dtype=np.uint32)
 
+    @overload
+    def compute(
+        self,
+        system: object,
+        query_points: ArrayLike,
+        neighbors: freud.locality.NeighborList,
+    ) -> Interface: ...
+    @overload
+    def compute(
+        self,
+        system: object,
+        query_points: ArrayLike,
+        neighbors: dict[str, Any],
+    ) -> Interface: ...
     def compute(
         self,
         system: object,
