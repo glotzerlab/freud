@@ -752,7 +752,7 @@ class NeighborList:
     def all_pairs(
         cls,
         system: object,
-        query_points: ArrayLike | None = None,
+        query_points: npt.NDArray[Any] | None = None,
         exclude_ii: bool = True,
     ) -> Self:
         R"""Create a NeighborList where all pairs of points are neighbors.
@@ -779,9 +779,9 @@ class NeighborList:
         if query_points is None:
             query_points = points
 
-        points = freud.util._convert_array(np.atleast_2d(points), shape=(None, 3))
+        points = freud.util._convert_array(points, shape=points.shape, dtype=np.float32)
         query_points = freud.util._convert_array(
-            np.atleast_2d(query_points), shape=(None, 3)
+            query_points, shape=query_points.shape, dtype=np.float32
         )
 
         result = cls()
@@ -1565,7 +1565,10 @@ class Filter(_PairCompute):
         """Use a full neighborlist if neighbors=None."""
         nq = NeighborQuery.from_system(system)
         if neighbors is None:
-            neighbors = NeighborList.all_pairs(nq, query_points, query_points is None)
+            # As on main, all_pairs needs an ndarray here (lists fail on .shape).
+            neighbors = NeighborList.all_pairs(
+                nq, cast("npt.NDArray[Any] | None", query_points), query_points is None
+            )
         return super()._preprocess_arguments(nq, query_points, neighbors)
 
     def compute(
