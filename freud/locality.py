@@ -1364,7 +1364,7 @@ class PeriodicBuffer(_Compute):
                 included in the buffer, (Default value = :code:`False`).
         """
         nq = _make_default_nq(system)
-        if np.ndim(np.asarray(buffer)) == 0:
+        if np.ndim(cast(ArrayLike, buffer)) == 0:
             # catches more cases than np.isscalar
             buffer_vec = [buffer, buffer, buffer]
         else:
