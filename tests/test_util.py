@@ -82,6 +82,10 @@ class TestCommon:
         assert result.dtype == np.complex128
         npt.assert_array_equal(result, values)
 
+    def test_convert_array_new(self):
+        assert freud.util._convert_array(None, shape=(3, 2)).shape == (3, 2)
+        assert freud.util._convert_array(None, 3).shape == (3,)
+
     def test_convert_matrix_box(self):
         matrix_box = np.array([[1, 2, 3], [0, 2, 3], [0, 0, 3]])
         box = freud.util._convert_box(matrix_box)

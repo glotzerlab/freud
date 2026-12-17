@@ -5,7 +5,15 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from functools import wraps
-from typing import TYPE_CHECKING, Literal, TypeAlias, TypeVar, overload
+from typing import (
+    TYPE_CHECKING,
+    Literal,
+    SupportsIndex,
+    TypeAlias,
+    TypeVar,
+    cast,
+    overload,
+)
 
 import numpy as np
 import numpy.typing as npt
@@ -15,6 +23,7 @@ from freud._typing import ArrayLike, ShapeLike
 
 C = TypeVar("C", bound="_Compute")
 R = TypeVar("R")
+S = TypeVar("S", bound=np.generic)
 RequirementFlag: TypeAlias = Literal[
     "C",
     "C_CONTIGUOUS",
@@ -29,19 +38,6 @@ RequirementFlag: TypeAlias = Literal[
     "O",
     "OWNDATA",
 ]
-
-
-def _as_concrete_shape(shape: ShapeLike | None) -> tuple[int, ...] | None:
-    if shape is None:
-        return None
-
-    concrete_shape = []
-    for dim in shape:
-        if dim is None:
-            msg = "shape must be fully specified when initializing a new array."
-            raise ValueError(msg)
-        concrete_shape.append(dim)
-    return tuple(concrete_shape)
 
 
 class _Compute:
@@ -124,7 +120,37 @@ class _Compute:
 
 @overload
 def _convert_array(
-    array: ArrayLike | None,
+    array: None,
+    shape: SupportsIndex | Sequence[SupportsIndex],
+    dtype: type[np.float32] | np.dtype[np.float32] = np.float32,
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[np.float32]: ...
+
+
+@overload
+def _convert_array(
+    array: None,
+    shape: SupportsIndex | Sequence[SupportsIndex],
+    dtype: type[bool],
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[np.bool_]: ...
+
+
+@overload
+def _convert_array(
+    array: None,
+    shape: SupportsIndex | Sequence[SupportsIndex],
+    dtype: type[S] | np.dtype[S],
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[S]: ...
+
+
+@overload
+def _convert_array(
+    array: ArrayLike,
     shape: ShapeLike | None = None,
     dtype: type[np.float32] | np.dtype[np.float32] = np.float32,
     requirements: Sequence[RequirementFlag] = ("C",),
@@ -134,57 +160,49 @@ def _convert_array(
 
 @overload
 def _convert_array(
-    array: ArrayLike | None,
-    shape: ShapeLike | None = None,
-    dtype: type[np.float64] | np.dtype[np.float64] = ...,
-    requirements: Sequence[RequirementFlag] = ("C",),
-    allow_copy: bool = True,
-) -> npt.NDArray[np.float64]: ...
-
-
-@overload
-def _convert_array(
-    array: ArrayLike | None,
-    shape: ShapeLike | None = None,
-    dtype: type[np.complex128] | np.dtype[np.complex128] = ...,
-    requirements: Sequence[RequirementFlag] = ("C",),
-    allow_copy: bool = True,
-) -> npt.NDArray[np.complex128]: ...
-
-
-@overload
-def _convert_array(
-    array: ArrayLike | None,
-    shape: ShapeLike | None = None,
-    dtype: type[np.int32] | np.dtype[np.int32] = ...,
-    requirements: Sequence[RequirementFlag] = ("C",),
-    allow_copy: bool = True,
-) -> npt.NDArray[np.int32]: ...
-
-
-@overload
-def _convert_array(
-    array: ArrayLike | None,
-    shape: ShapeLike | None = None,
-    dtype: type[np.uint32] | np.dtype[np.uint32] = ...,
-    requirements: Sequence[RequirementFlag] = ("C",),
-    allow_copy: bool = True,
-) -> npt.NDArray[np.uint32]: ...
-
-
-@overload
-def _convert_array(
-    array: ArrayLike | None,
-    shape: ShapeLike | None = None,
-    dtype: type[bool | np.bool_] | np.dtype[np.bool_] = ...,
+    array: ArrayLike,
+    shape: ShapeLike | None,
+    dtype: type[bool],
     requirements: Sequence[RequirementFlag] = ("C",),
     allow_copy: bool = True,
 ) -> npt.NDArray[np.bool_]: ...
 
 
+@overload
+def _convert_array(
+    array: ArrayLike,
+    shape: ShapeLike | None,
+    dtype: type[S] | np.dtype[S],
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[S]: ...
+
+
+@overload
+def _convert_array(
+    array: ArrayLike,
+    shape: ShapeLike | None = None,
+    *,
+    dtype: type[bool],
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[np.bool_]: ...
+
+
+@overload
+def _convert_array(
+    array: ArrayLike,
+    shape: ShapeLike | None = None,
+    *,
+    dtype: type[S] | np.dtype[S],
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[S]: ...
+
+
 def _convert_array(
     array: ArrayLike | None,
-    shape: ShapeLike | None = None,
+    shape: ShapeLike | SupportsIndex | Sequence[SupportsIndex] | None = None,
     dtype: npt.DTypeLike = np.float32,
     requirements: Sequence[RequirementFlag] = ("C",),
     allow_copy: bool = True,
@@ -213,11 +231,12 @@ def _convert_array(
         :class:`numpy.ndarray`: Array.
     """
     if array is None:
-        concrete_shape = _as_concrete_shape(shape)
-        if concrete_shape is None:
-            msg = "shape must be provided when initializing a new array."
-            raise ValueError(msg)
-        return np.empty(concrete_shape, dtype=dtype)
+        # NumPy validates the allocation shape, as on main.
+        return np.empty(
+            cast("SupportsIndex | Sequence[SupportsIndex]", shape), dtype=dtype
+        )
+    # Integer shapes are only valid for allocation (len() fails below, as on main).
+    shape = cast("ShapeLike | None", shape)
 
     array = np.asarray(array)
     return_arr = np.require(array, dtype=dtype, requirements=requirements)
