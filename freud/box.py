@@ -9,6 +9,7 @@ wrapping vectors outside the box back into it.
 
 from __future__ import annotations
 
+import logging
 import warnings
 from collections.abc import Mapping, Sequence
 from importlib.util import find_spec
@@ -18,7 +19,6 @@ from typing import (
     Self,
     TypeAlias,
     TypedDict,
-    TypeGuard,
     cast,
 )
 
@@ -37,6 +37,8 @@ if _HAS_MPL:
     import freud.plot
 else:
     msg_mpl = "Plotting requires matplotlib."
+
+logger = logging.getLogger(__name__)
 
 
 class _CPPBox(Protocol):
@@ -72,10 +74,6 @@ class _BoxLikeMapping(_BoxLikeMappingRequired, total=False):
 
 _BoxLikeSequence: TypeAlias = Sequence[ScalarLike] | Sequence[Sequence[ScalarLike]]
 _BoxLikeObject: TypeAlias = Mapping[str, ScalarLike | None] | _BoxLikeAttributes
-
-
-def _has_box_lengths(box: object) -> TypeGuard[_BoxLikeAttributes]:
-    return hasattr(box, "Lx") and hasattr(box, "Ly")
 
 
 class Box:  # noqa: PLW1641
@@ -869,42 +867,38 @@ class Box:  # noqa: PLW1641
         Returns:
             :class:`freud.box.Box`: The resulting box object.
         """
-        box_array = np.asarray(box)
-        if box_array.shape == (3, 3):
+        if np.asarray(box).shape == (3, 3):
             # Handles 3x3 matrices
-            return cls.from_matrix(box_array, dimensions=dimensions)
-
-        if _has_box_lengths(box):
-            # Handles freud.box.Box and objects with attributes.
-            Lx = box.Lx
-            Ly = box.Ly
+            return cls.from_matrix(cast(ArrayLike, box), dimensions=dimensions)
+        try:
+            # Handles freud.box.Box and objects with attributes
+            box_attributes = cast(_BoxLikeAttributes, box)
+            Lx = box_attributes.Lx
+            Ly = box_attributes.Ly
             Lz = getattr(box, "Lz", 0)
             xy = getattr(box, "xy", 0)
             xz = getattr(box, "xz", 0)
             yz = getattr(box, "yz", 0)
-            box_dimensions = cast(int | None, getattr(box, "dimensions", None))
             if dimensions is None:
-                dimensions = box_dimensions
+                dimensions = getattr(box, "dimensions", None)
             elif dimensions != getattr(box, "dimensions", dimensions):
                 msg = (
                     "The provided dimensions argument conflicts with the "
                     "dimensions attribute of the provided box object."
                 )
                 raise ValueError(msg)
-
-        elif hasattr(box, "get") and hasattr(box, "__getitem__"):
-            box_mapping = cast(_BoxLikeMapping, box)
+        except AttributeError:
             try:
                 # Handle dictionary-like
+                box_mapping = cast(_BoxLikeMapping, box)
                 Lx = box_mapping["Lx"]
                 Ly = box_mapping["Ly"]
                 Lz = box_mapping.get("Lz", 0)
                 xy = box_mapping.get("xy", 0)
                 xz = box_mapping.get("xz", 0)
                 yz = box_mapping.get("yz", 0)
-                box_dimensions = box_mapping.get("dimensions", None)
                 if dimensions is None:
-                    dimensions = box_dimensions
+                    dimensions = box_mapping.get("dimensions", None)
                 elif dimensions != box_mapping.get("dimensions", dimensions):
                     msg = (
                         "The provided dimensions argument conflicts with "
@@ -912,27 +906,22 @@ class Box:  # noqa: PLW1641
                         "object."
                     )
                     raise ValueError(msg)
-            except KeyError as exc:
-                msg = "Dictionary-like objects must contain at least 'Lx' and 'Ly'."
-                raise ValueError(msg) from exc
-
-        else:
-            flat_box = box_array.ravel()
-            if box_array.ndim != 1 or len(flat_box) not in {2, 3, 6}:
-                msg = (
-                    "List-like objects must have length 2, 3, or 6 to be "
-                    "converted to freud.box.Box."
-                )
-                raise ValueError(msg)
-            # Handle list-like
-            Lx = cast(ScalarLike, flat_box[0])
-            Ly = cast(ScalarLike, flat_box[1])
-            Lz = cast(ScalarLike, flat_box[2]) if len(flat_box) > 2 else 0
-            xy, xz, yz = (
-                tuple(cast(Sequence[ScalarLike], flat_box[3:6]))
-                if len(flat_box) == 6
-                else (0, 0, 0)
-            )
+            except (IndexError, KeyError, TypeError) as exc:
+                box_sequence = cast(Sequence[ScalarLike], box)
+                if len(box_sequence) not in {2, 3, 6}:
+                    msg = (
+                        "List-like objects must have length 2, 3, or 6 to be "
+                        "converted to freud.box.Box."
+                    )
+                    raise ValueError(msg) from exc
+                # Handle list-like
+                Lx = box_sequence[0]
+                Ly = box_sequence[1]
+                Lz = box_sequence[2] if len(box_sequence) > 2 else 0
+                xy, xz, yz = box_sequence[3:6] if len(box_sequence) == 6 else (0, 0, 0)
+        except:
+            logger.debug("Supplied box cannot be converted to type freud.box.Box.")
+            raise
 
         # Infer dimensions if not provided.
         if dimensions is None:
