@@ -9,7 +9,6 @@ freud uses all available threads for parallelization unless directed otherwise.
 
 from __future__ import annotations
 
-from types import TracebackType
 from typing import Self
 
 import freud._parallel
@@ -60,10 +59,5 @@ class NumThreads:
         set_num_threads(self.N)
         return self
 
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc: BaseException | None,
-        traceback: TracebackType | None,
-    ) -> None:
+    def __exit__(self, *args: object) -> None:
         set_num_threads(self.restore_N)
