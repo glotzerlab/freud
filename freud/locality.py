@@ -1567,6 +1567,20 @@ class Filter(_PairCompute):
             )
         return super()._preprocess_arguments(nq, query_points, neighbors)
 
+    @overload
+    def compute(
+        self,
+        system: object,
+        neighbors: None = None,
+        query_points: npt.NDArray[Any] | None = None,
+    ) -> Filter: ...
+    @overload
+    def compute(
+        self,
+        system: object,
+        neighbors: NeighborList | dict[str, Any],
+        query_points: ArrayLike | None = None,
+    ) -> Filter: ...
     def compute(
         self,
         system: object,
@@ -1715,6 +1729,24 @@ class FilterRAD(Filter):
             allow_incomplete_shell, terminate_after_blocked
         )
 
+    @overload
+    def compute(
+        self,
+        system: object,
+        neighbors: None = None,
+        query_points: npt.NDArray[Any] | None = None,
+        points_radii: ArrayLike | None = None,
+        query_points_radii: ArrayLike | None = None,
+    ) -> Filter: ...
+    @overload
+    def compute(
+        self,
+        system: object,
+        neighbors: NeighborList | dict[str, Any],
+        query_points: ArrayLike | None = None,
+        points_radii: ArrayLike | None = None,
+        query_points_radii: ArrayLike | None = None,
+    ) -> Filter: ...
     def compute(
         self,
         system: object,
