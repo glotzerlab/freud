@@ -637,13 +637,15 @@ class Box:  # noqa: PLW1641
     def periodic(self) -> npt.NDArray[np.bool_]:
         r""":math:`\left(3, \right)` :class:`numpy.ndarray`: Get or set the
         periodicity of the box in each dimension."""
-        return np.asarray(
-            [
-                self._cpp_obj.getPeriodicX(),
-                self._cpp_obj.getPeriodicY(),
-                self._cpp_obj.getPeriodicZ(),
-            ],
-            dtype=np.bool_,
+        return cast(
+            npt.NDArray[np.bool_],
+            np.asarray(
+                [
+                    self._cpp_obj.getPeriodicX(),
+                    self._cpp_obj.getPeriodicY(),
+                    self._cpp_obj.getPeriodicZ(),
+                ]
+            ),
         )
 
     @periodic.setter
