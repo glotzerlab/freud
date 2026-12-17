@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from importlib.util import find_spec
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -114,10 +114,10 @@ class CorrelationFunction(_SpatialHistogram1D):
             self._preprocess_arguments(system, query_points, neighbors)
         )
 
-        self.is_complex = bool(
+        self.is_complex = (
             self.is_complex
             or np.any(np.iscomplex(values))
-            or (query_values is not None and np.any(np.iscomplex(query_values)))
+            or np.any(np.iscomplex(cast(ArrayLike, query_values)))
         )
 
         values = freud.util._convert_array(
