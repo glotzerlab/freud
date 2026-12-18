@@ -1,0 +1,7 @@
+[src]
+include = ["freud", "tests/typing"]
+
+[analysis]
+# The compiled extensions have no stubs; the Python wrappers type them with Protocols.
+# pyfftw is an optional dependency.
+allowed-unresolved-imports = ["freud._*", "pyfftw"]

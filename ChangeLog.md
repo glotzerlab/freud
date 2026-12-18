@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog] and this project adheres to
 ## Next release
 
 ###  Added
+* Added Python type hints across Python modules.
 
 ### Changed
 * `StaticStructureFactorDirect` and `Hexatic` compute complex exponentials with Euler's
