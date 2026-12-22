@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog] and this project adheres to
 ## Next release
 
 ###  Added
+* Documented that NaN inputs lead to undefined outputs (#1251).
 
 ### Changed
 * `StaticStructureFactorDirect` and `Hexatic` compute complex exponentials with Euler's
