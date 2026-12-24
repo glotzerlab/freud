@@ -64,6 +64,7 @@ The following people contributed to the development of freud:
 * Tommy Waltmann, University of Michigan
 * Trevor Teague, University of Michigan
 * Vyas Ramasubramani, University of Michigan
+* Warda
 * Wenbo Shen, University of Michigan
 * William Zygmunt, University of Michigan
 * Yezhi Jin, University of Michigan
