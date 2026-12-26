@@ -1,11 +1,43 @@
 # Copyright (c) 2010-2026 The Regents of the University of Michigan
 # This file is from the freud project, released under the BSD 3-Clause License.
 
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
 from functools import wraps
+from typing import (
+    TYPE_CHECKING,
+    Literal,
+    SupportsIndex,
+    TypeAlias,
+    TypeVar,
+    cast,
+    overload,
+)
 
 import numpy as np
+import numpy.typing as npt
 
 import freud.box
+from freud._typing import ArrayLike, ShapeLike
+
+C = TypeVar("C", bound="_Compute")
+R = TypeVar("R")
+S = TypeVar("S", bound=np.generic)
+RequirementFlag: TypeAlias = Literal[
+    "C",
+    "C_CONTIGUOUS",
+    "CONTIGUOUS",
+    "F",
+    "F_CONTIGUOUS",
+    "FORTRAN",
+    "A",
+    "ALIGNED",
+    "W",
+    "WRITEABLE",
+    "O",
+    "OWNDATA",
+]
 
 
 class _Compute:
@@ -33,10 +65,10 @@ class _Compute:
             Flag representing whether the compute method has been called.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._called_compute = False
 
-    def __getattribute__(self, attr):
+    def __getattribute__(self, attr: str):
         """Compute methods set a flag to indicate that quantities have been
         computed. Compute must be called before plotting."""
         attribute = object.__getattribute__(self, attr)
@@ -46,7 +78,7 @@ class _Compute:
             compute = attribute
 
             @wraps(compute)
-            def compute_wrapper(*args, **kwargs):
+            def compute_wrapper(*args: object, **kwargs: object) -> object:
                 return_value = compute(*args, **kwargs)
                 self._called_compute = True
                 return return_value
@@ -57,34 +89,124 @@ class _Compute:
             raise AttributeError(msg)
         return attribute
 
-    @staticmethod
-    def _computed_property(prop):
-        r"""Decorator that makes a class method to be a property with limited access.
+    if TYPE_CHECKING:
+        # Type checkers see a plain read-only property with the getter's type.
+        _computed_property = property
+    else:
 
-        Args:
-            prop (callable): The property function.
+        @staticmethod
+        def _computed_property(prop: Callable[..., R]) -> property:
+            r"""Decorator that makes a class method a property with limited access.
 
-        Returns:
-            Decorator decorating appropriate property method.
-        """
+            Args:
+                prop (callable): The property function.
 
-        @property
-        @wraps(prop)
-        def wrapper(self, *args, **kwargs):  # noqa: PLR0206 - it works...
-            if not self._called_compute:
-                msg = "Property not computed. Call compute first."
-                raise AttributeError(msg)
-            return prop(self, *args, **kwargs)
+            Returns:
+                Decorator decorating appropriate property method.
+            """
 
-        return wrapper
+            @wraps(prop)
+            def wrapper(self: C, *args: object, **kwargs: object) -> R:
+                if not self._called_compute:
+                    msg = "Property not computed. Call compute first."
+                    raise AttributeError(msg)
+                return prop(self, *args, **kwargs)
 
-    def __str__(self):
+            return property(wrapper)
+
+    def __str__(self) -> str:
         return repr(self)
 
 
+@overload
 def _convert_array(
-    array, shape=None, dtype=np.float32, requirements=("C",), allow_copy=True
-):
+    array: None,
+    shape: SupportsIndex | Sequence[SupportsIndex],
+    dtype: type[np.float32] | np.dtype[np.float32] = np.float32,
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[np.float32]: ...
+
+
+@overload
+def _convert_array(
+    array: None,
+    shape: SupportsIndex | Sequence[SupportsIndex],
+    dtype: type[bool],
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[np.bool_]: ...
+
+
+@overload
+def _convert_array(
+    array: None,
+    shape: SupportsIndex | Sequence[SupportsIndex],
+    dtype: type[S] | np.dtype[S],
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[S]: ...
+
+
+@overload
+def _convert_array(
+    array: ArrayLike,
+    shape: ShapeLike | None = None,
+    dtype: type[np.float32] | np.dtype[np.float32] = np.float32,
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[np.float32]: ...
+
+
+@overload
+def _convert_array(
+    array: ArrayLike,
+    shape: ShapeLike | None,
+    dtype: type[bool],
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[np.bool_]: ...
+
+
+@overload
+def _convert_array(
+    array: ArrayLike,
+    shape: ShapeLike | None,
+    dtype: type[S] | np.dtype[S],
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[S]: ...
+
+
+@overload
+def _convert_array(
+    array: ArrayLike,
+    shape: ShapeLike | None = None,
+    *,
+    dtype: type[bool],
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[np.bool_]: ...
+
+
+@overload
+def _convert_array(
+    array: ArrayLike,
+    shape: ShapeLike | None = None,
+    *,
+    dtype: type[S] | np.dtype[S],
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[S]: ...
+
+
+def _convert_array(
+    array: ArrayLike | None,
+    shape: ShapeLike | SupportsIndex | Sequence[SupportsIndex] | None = None,
+    dtype: npt.DTypeLike = np.float32,
+    requirements: Sequence[RequirementFlag] = ("C",),
+    allow_copy: bool = True,
+) -> npt.NDArray[np.generic]:
     """Function which takes a given array, checks the dimensions and shape,
     and converts to a supplied dtype.
 
@@ -109,7 +231,12 @@ def _convert_array(
         :class:`numpy.ndarray`: Array.
     """
     if array is None:
-        return np.empty(shape, dtype=dtype)
+        # NumPy validates the allocation shape, as on main.
+        return np.empty(
+            cast("SupportsIndex | Sequence[SupportsIndex]", shape), dtype=dtype
+        )
+    # Integer shapes are only valid for allocation (len() fails below, as on main).
+    shape = cast("ShapeLike | None", shape)
 
     array = np.asarray(array)
     return_arr = np.require(array, dtype=dtype, requirements=requirements)
@@ -140,7 +267,9 @@ def _convert_array(
     return return_arr
 
 
-def _convert_box(box, dimensions=None):
+def _convert_box(
+    box: freud.box.BoxLike, dimensions: int | None = None
+) -> freud.box.Box:
     """Function which takes a box-like object and attempts to convert it to
     :class:`freud.box.Box`. Existing :class:`freud.box.Box` objects are
     used directly.
