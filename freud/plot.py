@@ -555,6 +555,7 @@ def diffraction_plot(
         cmap=cmap,
         norm=norm,
         extent=extent,
+        origin="lower",
     )
     ax_divider = make_axes_locatable(ax)
     cax = ax_divider.append_axes("right", size="7%", pad="10%")
